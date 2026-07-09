@@ -26,7 +26,6 @@ def get_notes_from_AI(topic:str):
 try:
     topic_input = input("Enter a topic : ")
     notes = get_notes_from_AI(topic_input)
-    # print("AI Generated Notes : ", notes)
     with open("./../notes.md", "w") as file:
         file.write(notes)
 except Exception as e:
