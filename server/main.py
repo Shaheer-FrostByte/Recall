@@ -1,6 +1,5 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
-from wiki import get_notes
 
 app = FastAPI()
 
@@ -21,4 +20,4 @@ def health_check() -> dict:
 
 @app.post(notes_url)
 def notes(topic: str):
-    return get_notes(topic)
+    pass
