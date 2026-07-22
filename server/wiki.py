@@ -3,7 +3,7 @@ import wikipediaapi
 wiki = wikipediaapi.Wikipedia(user_agent="wikipedia (hello@gmail.com)", language="en")
 
 def get_notes(topic: str):
-    page = wiki.page(f"{topic}")
+    page = wiki.page(topic)
 
     summary = page.summary
 
