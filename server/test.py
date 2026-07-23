@@ -1,3 +1,4 @@
+import traceback
 import services
 
 try:
@@ -6,9 +7,10 @@ try:
     notes = services.get_notes_from_AI(topic=topic_input)
     with open("./../notes.md", "w", encoding="utf-8") as file:
         file.write(notes)
-    print("Study Guide Created.")
+    print("Notes Created.")
 except Exception as e:
-    print("ERROR : ", e)
+    print(f"ERROR in Notes: {type(e).__name__}: {e}")
+    traceback.print_exc()
 
 try:
     with open("./../notes.md", "r") as notes:
@@ -19,7 +21,8 @@ try:
         file.write(flash_cards)
     print("Flash Cards Created.")
 except Exception as e:
-    print(e)
+    print(f"ERROR in Flash Cards: {type(e).__name__}: {e}")
+    traceback.print_exc()
 
 try:
     with open("./../notes.md", "r") as notes:
@@ -30,7 +33,8 @@ try:
         file.write(mcqs)
     print("MCQs Created.")
 except Exception as e:
-    print(e)
+    print(f"ERROR in MCQs: {type(e).__name__}: {e}")
+    traceback.print_exc()
 
 try:
     with open("./../notes.md", "r") as notes:
@@ -41,4 +45,5 @@ try:
         file.write(qs)
     print("Questions Created.")
 except Exception as e:
-    print(e)
+    print(f"ERROR in Qs: {type(e).__name__}: {e}")
+    traceback.print_exc()
