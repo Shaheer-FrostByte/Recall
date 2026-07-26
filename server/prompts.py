@@ -30,6 +30,10 @@ Output only the study guide itself — no preamble, no closing remarks, no
 commentary about what you're doing.
 '''
 
+chat_system_prompt = '''
+Answer any questions about the study-guide provided. Keep your answer short and precise. 
+'''
+
 flash_cards_system_prompt = '''
 You are an expert Flash Cards Generator. You create flash cards from the 
 provided study guide to help students revise and test their recall.

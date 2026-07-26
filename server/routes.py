@@ -4,6 +4,8 @@ base_url = "/"
 
 notes_url = "/notes"
 
+chat_url = "/notes/chat"
+
 flash_cards_url = "/notes/flash_cards"
 
 mcqs_url = "/notes/mcqs"

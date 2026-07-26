@@ -25,6 +25,11 @@ def make_notes(topic: str):
     AI_notes = services.get_notes_from_AI(topic=topic)
     return AI_notes
 
+@app.post(routes.chat_url)
+def chat_notes(messages: list[dict[str,str]]):
+    message_list = services.chat_about_notes(message_list=messages, notes=AI_notes)
+    return message_list
+
 
 @app.get(routes.flash_cards_url)
 def make_flash_cards():

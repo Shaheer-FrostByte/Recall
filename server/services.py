@@ -12,6 +12,20 @@ def get_notes_from_AI(topic: str):
     AI_notes = response["response"]
     return AI_notes
 
+def chat_about_notes(message_list: list[dict[str, str]], notes: str):
+    message_list_updt = [
+        {"role":"system", "content":prompts.chat_system_prompt}, 
+        {"role":"user", "content":notes} 
+    ]
+
+    message_list_updt.extend(message_list[-6:])
+
+    payload = {"model":"llama3.2:3b-instruct-q4_0", "messages":message_list_updt, "stream":False}
+
+    response = requests.post(routes.ollama_chat_url, json=payload).json()
+    LLM_response = response["message"]
+    return LLM_response
+
 
 def get_flash_cards_from_AI(notes: str):
     prompt = notes
