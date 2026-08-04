@@ -39,3 +39,13 @@ class MCQs_Schema(BaseModel):
 
 class Questions_Schema(BaseModel):
     questions: list[str] = Field(..., min_length=3, max_length=7)
+
+class study_kits(BaseModel):
+    id: int = None
+    topic: str = None
+    study_guide: str = None
+    flash_cards: str = None
+    mcqs: str = None
+    qs: str = None
+    message_list: list = None
+
