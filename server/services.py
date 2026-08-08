@@ -1,5 +1,6 @@
 import requests
 from wiki import get_notes
+import json
 import schema, routes, prompts
 
 def get_notes_from_AI(topic: str):
@@ -53,3 +54,12 @@ def get_questions_from_AI(notes: str):
     AI_Qs = response["response"]
     return AI_Qs
 
+
+def grade_qs(study_guide: str, qa_list: list[schema.qs_and_as]):
+    prompt = study_guide + "\n\n\n" + json.dumps([qa.model_dump() for qa in qa_list], indent=2)
+    payload = {"model":"llama3.2:3b-instruct-q4_0", "prompt":prompt, "system":prompts.qas_grading_propmt, "stream":False, "format":schema.Questions_Grade_Schema.model_json_schema()}
+        
+    response = requests.post(routes.ollama_generate_url, json=payload).json()
+    AI_Grades = response["response"]
+    return AI_Grades
+    

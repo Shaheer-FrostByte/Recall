@@ -15,5 +15,5 @@ create_study_kit_url = "/db/create_study_kit"
 update_study_kit_url = "/db/update_study_kit"
 load_topics_url = "/db/load_topics"
 load_study_kit_url = "/db/load_study_kit"
-delete_study_kit_url = f"/db/delete_study_kit/{id}"
+delete_study_kit_url = "/db/delete_study_kit/{kit_id}"
 

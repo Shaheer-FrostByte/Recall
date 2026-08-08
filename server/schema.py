@@ -1,27 +1,5 @@
 from pydantic import BaseModel, Field
 
-desc = f'''
-A complete study guide in markdown, containing exactly four
-sections in this order, using '##' headings:
-1. Introduction (~10% of total length) — definition, brief
-   context, and what the guide will cover.
-2. Detailed Study Guide (~55-60% of total length) — the main
-   body, broken into '###' subheadings per subtopic, using bullet
-   points and short examples. This should be the largest section
-   by a clear margin.
-3. Summary (~15-20% of total length) — a condensed recap of
-   every major point from the Detailed Study Guide, dense enough
-   for quick revision.
-4. Cheat Sheet (~10-15% of total length) — key terms,
-   definitions, and facts as a markdown table or compact bullet
-   list, for at-a-glance lookup.
-Proportions should scale naturally with topic complexity —
-these percentages are a guide, not a rigid requirement.
-'''
-
-class Study_Guide_Schema(BaseModel):
-    study_guide: str = Field(..., min_length=3500, description=desc)
-
 class Flash_Card(BaseModel):
     front: str = Field(...)
     back: str = Field(...)
@@ -39,6 +17,19 @@ class MCQs_Schema(BaseModel):
 
 class Questions_Schema(BaseModel):
     questions: list[str] = Field(..., min_length=3, max_length=7)
+
+class qs_and_as(BaseModel):
+    question: str
+    answer: str
+
+class Questions_Grade(BaseModel):
+    questions: str
+    answers: str
+    marks: int = Field(..., ge=1, le=10)
+    remarks: str
+
+class Questions_Grade_Schema(BaseModel):
+    qa_grades: list[Questions_Grade]
 
 class study_kits(BaseModel):
     id: int = None

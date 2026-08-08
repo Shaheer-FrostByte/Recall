@@ -1,6 +1,5 @@
 import sqlite3
 import json
-import schema
 
 def connect_db():
     connection = sqlite3.connect("./../notes.db")
@@ -86,14 +85,14 @@ def load_study_kit(kit_id: int):
     }
 
 
-def update_study_kit(sk: schema.study_kits):
+def update_study_kit(sk: dict):
     connection = connect_db()
     db_cursor = connection.cursor()
     db_cursor.execute(
         '''UPDATE study_kits
         SET study_guide = ?, flash_cards = ?, mcqs = ?, qs = ?, message_list = ?
         WHERE id = ?''',
-        (sk.study_guide, sk.flash_cards, sk.mcqs, sk.qs, json.dumps(sk.message_list), sk.kit_id)
+        (sk["study_guide"], sk["flash_cards"], sk["mcqs"], sk["qs"], json.dumps(sk["message_list"]), sk["id"])
     )
     connection.commit()
     connection.close()
