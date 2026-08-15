@@ -1,147 +1,1106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
-<title>Recall — Study Assistant</title>
-
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600;700&family=Manrope:wght@400;500;700;800&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css" />
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --panel:#F5F5F3;
+    --panel2:#FAFAF9;
+    --ink:#111111;
+    --sub:#767670;
+    --faint:#A9A9A2;
+    --accent:#D62828;
+    --accent-soft:#FBE3E3;
+    --accent-dark:#A61E1E;
+    --border:#E7E7E3;
+    --border-strong:#D8D8D2;
+    --serif:'Fraunces',serif;
+    --sans:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    display:flex;
+    height:100vh;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-soft);color:var(--accent-dark);}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea{font-family:inherit;}
+  a{color:var(--accent);}
+  @media (prefers-reduced-motion: reduce){
+    *{animation-duration:0.001ms !important;transition-duration:0.001ms !important;}
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:250px;
+    min-width:250px;
+    background:var(--panel2);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    padding:26px 20px;
+    overflow:hidden;
+  }
+  .brand{
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:22px;
+    letter-spacing:-0.5px;
+    margin:0 0 2px 0;
+    line-height:1.05;
+  }
+  .brand-sub{
+    font-size:10.5px;
+    color:var(--faint);
+    margin:0 0 22px 0;
+    text-transform:uppercase;
+    letter-spacing:1.6px;
+  }
+  .new-topic-row{
+    display:flex;
+    gap:6px;
+    margin-bottom:22px;
+  }
+  .new-topic-row input{
+    flex:1;
+    min-width:0;
+    background:#fff;
+    border:1px solid var(--border-strong);
+    border-radius:var(--radius);
+    color:var(--ink);
+    padding:9px 10px;
+    font-size:13px;
+    outline:none;
+  }
+  .new-topic-row input:focus{border-color:var(--ink);}
+  .new-topic-row input::placeholder{color:var(--faint);}
+  .btn-add{
+    background:var(--ink);
+    color:#fff;
+    border:none;
+    border-radius:var(--radius);
+    padding:0 14px;
+    font-size:13px;
+    font-weight:600;
+    white-space:nowrap;
+  }
+  .btn-add:hover{background:var(--accent);}
+  .btn-add:disabled{opacity:0.4;cursor:default;}
+  .topics-label{
+    font-size:10.5px;
+    color:var(--faint);
+    text-transform:uppercase;
+    letter-spacing:1.6px;
+    margin:0 0 10px 0;
+    font-weight:600;
+  }
+  .topics-list{
+    flex:1;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+  }
+  .topic-card{
+    position:relative;
+    padding:10px 2px;
+    border-bottom:1px solid var(--border);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    cursor:pointer;
+  }
+  .topic-card:first-child{border-top:1px solid var(--border);}
+  .topic-name{
+    flex:1;
+    font-size:13px;
+    overflow:hidden;
+    text-overflow:ellipsis;
+    white-space:nowrap;
+    color:var(--ink);
+  }
+  .topic-card.active .topic-name{color:var(--accent);font-weight:600;}
+  .topic-del{
+    background:none;
+    border:none;
+    color:var(--faint);
+    font-size:15px;
+    line-height:1;
+    padding:2px 4px;
+    opacity:0;
+  }
+  .topic-card:hover .topic-del{opacity:1;}
+  .topic-del:hover{color:var(--accent);}
+  .topics-empty{
+    color:var(--faint);
+    font-size:12.5px;
+    padding:8px 0;
+    line-height:1.6;
+  }
+  .sidebar-footer{
+    padding-top:12px;
+    border-top:1px solid var(--border);
+    margin-top:12px;
+  }
+  .api-base-btn{
+    background:none;
+    border:none;
+    color:var(--faint);
+    font-size:10.5px;
+    font-family:var(--mono);
+    padding:4px 0;
+    width:100%;
+    text-align:left;
+  }
+  .api-base-btn:hover{color:var(--ink);}
+
+  /* ---------- MAIN ---------- */
+  .main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    overflow:hidden;
+  }
+  .topbar{
+    padding:30px 44px 0 44px;
+  }
+  .topic-title{
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:32px;
+    letter-spacing:-0.5px;
+    margin:0 0 18px 0;
+    color:var(--ink);
+    min-height:38px;
+  }
+  .tabs{
+    display:flex;
+    gap:28px;
+    border-bottom:1px solid var(--border);
+  }
+  .tab{
+    background:none;
+    border:none;
+    color:var(--sub);
+    font-size:10.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    padding:0 0 12px 0;
+    border-bottom:2px solid transparent;
+  }
+  .tab.active{color:var(--ink);border-bottom-color:var(--accent);}
+
+  .content{
+    flex:1;
+    overflow-y:auto;
+    padding:30px 44px 44px 44px;
+  }
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade 0.15s ease;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+  .empty-state{
+    padding:70px 20px;
+    color:var(--sub);
+    max-width:420px;
+  }
+  .empty-state .eyebrow{
+    font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;
+    color:var(--accent);margin-bottom:10px;
+  }
+  .empty-state h3{
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:26px;
+    color:var(--ink);
+    margin:0 0 8px 0;
+    letter-spacing:-0.3px;
+  }
+  .empty-state p{font-size:13.5px;color:var(--sub);margin:0 0 22px 0;line-height:1.6;}
+
+  .btn-primary{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:var(--radius);
+    padding:11px 20px;
+    font-size:13px;
+    font-weight:600;
+  }
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-primary:disabled{opacity:0.5;cursor:default;}
+  .btn-secondary{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--ink);
+    border-radius:var(--radius);
+    padding:9px 16px;
+    font-size:12.5px;
+    font-weight:500;
+  }
+  .btn-secondary:hover{background:var(--ink);color:#fff;}
+  .btn-secondary:disabled{opacity:0.4;cursor:default;}
+
+  .panel-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+    gap:12px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .panel-header .hint{
+    font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;
+  }
+
+  .loading-line{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    color:var(--sub);
+    font-size:13px;
+    padding:24px 0;
+  }
+  .spinner{
+    width:13px;height:13px;
+    border:2px solid var(--border-strong);
+    border-top-color:var(--accent);
+    border-radius:50%;
+    animation:spin 0.7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  .error-box{
+    background:var(--accent-soft);
+    border-left:3px solid var(--accent);
+    color:var(--accent-dark);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:12px 16px;
+    font-size:13px;
+    margin-bottom:18px;
+    line-height:1.5;
+  }
+
+  /* markdown notes */
+  .notes-md{font-size:15px;line-height:1.75;max-width:680px;}
+  .notes-md h1,.notes-md h2{
+    font-family:var(--serif);
+    font-weight:900;
+    color:var(--ink);
+    letter-spacing:-0.3px;
+    margin:32px 0 12px 0;
+  }
+  .notes-md h1{font-size:24px;margin-top:0;}
+  .notes-md h2{font-size:21px;}
+  .notes-md h2::before{
+    content:"";display:inline-block;width:22px;height:3px;background:var(--accent);
+    margin-right:10px;vertical-align:middle;
+  }
+  .notes-md h3{font-size:15.5px;color:var(--ink);margin:22px 0 8px 0;font-weight:700;}
+  .notes-md p{margin:0 0 13px 0;color:#33332F;}
+  .notes-md ul,.notes-md ol{margin:0 0 13px 0;padding-left:20px;color:#33332F;}
+  .notes-md li{margin-bottom:6px;}
+  .notes-md strong{color:var(--ink);font-weight:700;}
+  .notes-md code{
+    background:var(--panel);
+    padding:1px 6px;
+    border-radius:5px;
+    font-family:var(--mono);
+    font-size:12.5px;
+  }
+  .notes-md table{border-collapse:collapse;width:100%;margin:0 0 16px 0;font-size:13px;}
+  .notes-md th,.notes-md td{border:1px solid var(--border);padding:8px 11px;text-align:left;}
+  .notes-md th{background:var(--panel);color:var(--ink);font-weight:700;}
+
+  /* chat */
+  .chat-panel{
+    max-width:680px;
+    margin-top:30px;
+    border-top:1px solid var(--border);
+    padding-top:22px;
+  }
+  .chat-panel .panel-eyebrow{
+    font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:14px;
+  }
+  .chat-messages{
+    display:flex;flex-direction:column;gap:10px;
+    max-height:300px;overflow-y:auto;
+    margin-bottom:14px;
+  }
+  .chat-msg{
+    padding:10px 14px;
+    border-radius:10px;
+    font-size:13.5px;
+    line-height:1.55;
+    max-width:85%;
+  }
+  .chat-msg.user{
+    background:var(--ink);
+    align-self:flex-end;
+    color:#fff;
+  }
+  .chat-msg.assistant{
+    background:var(--panel);
+    align-self:flex-start;
+    color:var(--ink);
+  }
+  .chat-input-row{display:flex;gap:8px;}
+  .chat-input-row input{
+    flex:1;
+    background:#fff;
+    border:1px solid var(--border-strong);
+    border-radius:var(--radius);
+    color:var(--ink);
+    padding:10px 12px;
+    font-size:13.5px;
+    outline:none;
+  }
+  .chat-input-row input:focus{border-color:var(--ink);}
+
+  /* flashcards */
+  .cards-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fill,minmax(220px,1fr));
+    gap:14px;
+  }
+  .flip-card{height:150px;perspective:1000px;cursor:pointer;}
+  .flip-inner{
+    position:relative;width:100%;height:100%;
+    transition:transform 0.4s;
+    transform-style:preserve-3d;
+  }
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-face{
+    position:absolute;inset:0;
+    backface-visibility:hidden;
+    border-radius:var(--radius);
+    padding:16px;
+    display:flex;
+    flex-direction:column;
+    justify-content:center;
+    font-size:13px;
+    line-height:1.5;
+  }
+  .flip-face .front-label{
+    font-size:9.5px;color:var(--accent);text-transform:uppercase;letter-spacing:1.2px;
+    font-weight:700;margin-bottom:8px;
+  }
+  .flip-front{background:var(--panel);color:var(--ink);}
+  .flip-back{background:var(--ink);color:#fff;transform:rotateY(180deg);}
+  .flip-back .front-label{color:#F5A6A6;}
+
+  /* mcqs */
+  .mcq-list{display:flex;flex-direction:column;gap:16px;max-width:640px;}
+  .mcq-item{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px 18px;
+  }
+  .mcq-q{font-size:14px;color:var(--ink);margin:0 0 12px 0;font-weight:600;}
+  .mcq-options{display:flex;flex-direction:column;gap:8px;}
+  .mcq-option{
+    display:flex;align-items:center;gap:10px;
+    padding:9px 11px;
+    border-radius:6px;
+    border:1px solid var(--border);
+    font-size:13.5px;
+    color:#33332F;
+    background:#fff;
+  }
+  .mcq-option input{accent-color:var(--accent);}
+  .mcq-option.correct{border-color:#2E7D46;background:#E7F3EA;color:#1F5C31;}
+  .mcq-option.incorrect{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark);}
+  .score-banner{
+    display:flex;align-items:center;gap:12px;
+    background:var(--ink);
+    color:#fff;
+    border-radius:var(--radius);
+    padding:16px 18px;
+    margin-bottom:18px;
+    font-size:14px;
+  }
+  .score-banner .big{font-family:var(--serif);font-weight:900;font-size:24px;color:#fff;}
+
+  /* short questions */
+  .qs-list{display:flex;flex-direction:column;gap:18px;max-width:640px;}
+  .qs-item{
+    background:var(--panel2);
+    border:1px solid var(--border);
+    border-radius:var(--radius);
+    padding:16px 18px;
+  }
+  .qs-q{font-size:14px;color:var(--ink);margin:0 0 10px 0;font-weight:600;}
+  .qs-item textarea{
+    width:100%;
+    background:#fff;
+    border:1px solid var(--border-strong);
+    border-radius:6px;
+    color:var(--ink);
+    padding:10px 12px;
+    font-size:13.5px;
+    resize:vertical;
+    min-height:64px;
+    outline:none;
+  }
+  .qs-item textarea:focus{border-color:var(--ink);}
+  .qs-grade{
+    margin-top:12px;
+    padding-top:12px;
+    border-top:1px solid var(--border);
+    font-size:13px;
+  }
+  .qs-grade .marks{font-family:var(--serif);font-weight:900;color:var(--accent);font-size:15px;}
+  .qs-grade .remarks{color:var(--sub);margin-top:5px;line-height:1.55;}
+
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:5px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--faint);}
+
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  @media(max-width:760px){
+    .sidebar{position:absolute;z-index:10;height:100%;transform:translateX(-100%);transition:transform 0.2s;background:#fff;}
+    .sidebar.open{transform:translateX(0);}
+    .topbar,.content{padding-left:20px;padding-right:20px;}
+    .topic-title{font-size:24px;}
+  }
+</style>
 </head>
 <body>
 
-<div class="app-shell">
+<aside class="sidebar" id="sidebar">
+  <p class="brand">Study<br>Kit</p>
+  <p class="brand-sub">Notes &middot; Cards &middot; Quizzes</p>
 
-  <!-- ================= SIDEBAR ================= -->
-  <nav class="sidebar">
-    <div class="sidebar__brand">R</div>
-    <div class="tab-nav">
-      <button class="tab-btn active" data-page="notes">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 2h9l5 5v15H6z"/><path d="M14 2v6h6"/><path d="M9 13h6M9 17h6"/></svg>
-        <span class="tab-btn__label">Notes</span>
-      </button>
-      <button class="tab-btn" data-page="flashcards">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="4" y="6" width="14" height="10" rx="2"/><path d="M7 3h14v10"/></svg>
-        <span class="tab-btn__label">Cards</span>
-      </button>
-      <button class="tab-btn" data-page="mcqs">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="4" width="18" height="17" rx="2"/><path d="M7 9l2 2 3-3M7 15h2"/><path d="M13 9h5M13 15h5"/></svg>
-        <span class="tab-btn__label">MCQs</span>
-      </button>
-      <button class="tab-btn" data-page="questions">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M12 17h.01"/><path d="M9.5 9a2.5 2.5 0 0 1 5 0c0 1.5-2.5 2-2.5 4"/><circle cx="12" cy="12" r="9"/></svg>
-        <span class="tab-btn__label">Qs</span>
-      </button>
-    </div>
-  </nav>
+  <div class="new-topic-row">
+    <input id="newTopicInput" type="text" placeholder="Add a topic&hellip;" maxlength="120" />
+    <button class="btn-add" id="newTopicBtn">Add</button>
+  </div>
 
-  <!-- ================= MAIN ================= -->
-  <div class="main">
+  <p class="topics-label">Topics</p>
+  <div class="topics-list" id="topicsList">
+    <p class="topics-empty">No topics yet. Add one above to generate your first study guide.</p>
+  </div>
 
-    <header class="topbar">
-      <span class="topbar__eyebrow">Topic</span>
-      <input type="text" id="topicInput" class="topic-input" placeholder="e.g. The French Revolution, Photosynthesis, TCP/IP..." />
-      <button id="generateBtn" class="btn btn--primary">
-        <span id="generateBtnLabel">Generate notes</span>
-      </button>
-    </header>
+  <div class="sidebar-footer">
+    <button class="api-base-btn" id="apiBaseBtn">API: http://127.0.0.1:8000</button>
+  </div>
+</aside>
 
-    <!-- ---------------- NOTES PAGE ---------------- -->
-    <section class="page ruled-bg" id="page-notes" data-page="notes">
-      <div class="page-header">
-        <h1 class="page-title">Study Guide</h1>
-        <span class="page-sub" id="notesTopicLabel"></span>
-      </div>
-      <div id="notesContent">
+<main class="main">
+  <div class="topbar">
+    <p class="topic-title" id="topicTitle">Pick or add a topic</p>
+    <nav class="tabs">
+      <button class="tab active" data-tab="notes">Notes</button>
+      <button class="tab" data-tab="flashcards">Flashcards</button>
+      <button class="tab" data-tab="mcqs">MCQs</button>
+      <button class="tab" data-tab="questions">Questions</button>
+    </nav>
+  </div>
+
+  <div class="content">
+
+    <section class="panel active" id="panel-notes">
+      <div id="notesBody">
         <div class="empty-state">
-          <div class="empty-state__icon">📓</div>
-          <h3>Nothing here yet</h3>
-          <p>Type a topic above and hit <strong>Generate notes</strong> to get your study guide, flashcards, MCQs, and practice questions.</p>
+          <div class="eyebrow">Getting started</div>
+          <h3>No topic selected</h3>
+          <p>Add a topic in the sidebar to generate a study guide from a Wikipedia summary.</p>
         </div>
       </div>
     </section>
 
-    <!-- ---------------- FLASHCARDS PAGE ---------------- -->
-    <section class="page" id="page-flashcards" data-page="flashcards" hidden>
-      <div class="page-header">
-        <h1 class="page-title">Flashcards</h1>
-        <button id="refreshFlashcards" class="btn btn--ghost btn--sm">Regenerate</button>
-      </div>
-      <div id="flashcardsContent">
-        <div class="empty-state">
-          <div class="empty-state__icon">🗂️</div>
-          <h3>No flashcards yet</h3>
-          <p>Generate notes on the Notes page first — flashcards are built from them.</p>
-        </div>
-      </div>
+    <section class="panel" id="panel-flashcards">
+      <div id="flashcardsBody"></div>
     </section>
 
-    <!-- ---------------- MCQS PAGE ---------------- -->
-    <section class="page" id="page-mcqs" data-page="mcqs" hidden>
-      <div class="page-header">
-        <h1 class="page-title">Multiple Choice</h1>
-        <button id="refreshMcqs" class="btn btn--ghost btn--sm">Regenerate</button>
-      </div>
-      <div id="mcqsContent">
-        <div class="empty-state">
-          <div class="empty-state__icon">✅</div>
-          <h3>No MCQs yet</h3>
-          <p>Generate notes on the Notes page first — MCQs are built from them.</p>
-        </div>
-      </div>
+    <section class="panel" id="panel-mcqs">
+      <div id="mcqsBody"></div>
     </section>
 
-    <!-- ---------------- SHORT QUESTIONS PAGE ---------------- -->
-    <section class="page" id="page-questions" data-page="questions" hidden>
-      <div class="page-header">
-        <h1 class="page-title">Short Questions</h1>
-        <button id="refreshQuestions" class="btn btn--ghost btn--sm">Regenerate</button>
-      </div>
-      <div id="questionsContent">
-        <div class="empty-state">
-          <div class="empty-state__icon">✍️</div>
-          <h3>No questions yet</h3>
-          <p>Generate notes on the Notes page first — practice questions are built from them.</p>
-        </div>
-      </div>
+    <section class="panel" id="panel-questions">
+      <div id="questionsBody"></div>
     </section>
 
   </div>
-</div>
+</main>
 
-<!-- ================= CHAT WIDGET (Notes page only) ================= -->
-<button id="chatFab" class="chat-fab" title="Ask about your notes">
-  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 11.5a8.38 8.38 0 0 1-.9 3.8 8.5 8.5 0 0 1-7.6 4.7 8.38 8.38 0 0 1-3.8-.9L3 21l1.9-5.7a8.38 8.38 0 0 1-.9-3.8 8.5 8.5 0 0 1 4.7-7.6 8.38 8.38 0 0 1 3.8-.9h.5a8.48 8.48 0 0 1 8 8v.5z"/></svg>
-</button>
+<script>
+(function(){
 
-<div id="chatPanel" class="chat-panel" hidden>
-  <div class="chat-panel__header">
-    <span class="chat-panel__title">Ask about your notes</span>
-    <button id="chatClose" class="chat-panel__close">&times;</button>
-  </div>
-  <div id="chatMessages" class="chat-panel__messages">
-    <p class="chat-panel__empty">Ask anything about the notes on this page — I'll answer using only what's there.</p>
-  </div>
-  <div class="chat-panel__inputrow">
-    <textarea id="chatInput" rows="1" placeholder="Type a question..."></textarea>
-    <button id="chatSend" class="chat-panel__send">
-      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg>
-    </button>
-  </div>
-</div>
+  var CONFIG = { apiBase: "http://127.0.0.1:8000" };
 
-<div id="toastContainer"></div>
+  var State = {
+    topics: [],
+    kitId: null,
+    topic: "",
+    studyGuide: "",
+    flashcards: null,
+    mcqs: null,
+    questions: null,
+    chatMessages: [],
+    activeTab: "notes"
+  };
 
-<script src="js/config.js"></script>
-<script src="js/api.js"></script>
-<script src="js/markdown.js"></script>
-<script src="js/state.js"></script>
-<script src="js/notes.js"></script>
-<script src="js/flashcards.js"></script>
-<script src="js/mcqs.js"></script>
-<script src="js/questions.js"></script>
-<script src="js/chat.js"></script>
-<script src="js/app.js"></script>
+  var els = {
+    topicsList: document.getElementById("topicsList"),
+    newTopicInput: document.getElementById("newTopicInput"),
+    newTopicBtn: document.getElementById("newTopicBtn"),
+    apiBaseBtn: document.getElementById("apiBaseBtn"),
+    topicTitle: document.getElementById("topicTitle"),
+    notesBody: document.getElementById("notesBody"),
+    flashcardsBody: document.getElementById("flashcardsBody"),
+    mcqsBody: document.getElementById("mcqsBody"),
+    questionsBody: document.getElementById("questionsBody"),
+    tabs: document.querySelectorAll(".tab"),
+    panels: document.querySelectorAll(".panel")
+  };
+
+  // ---------- API helpers ----------
+
+  function api(path, opts) {
+    opts = opts || {};
+    return fetch(CONFIG.apiBase + path, opts).then(function(res){
+      return res.text().then(function(text){
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch(e) { data = text; }
+        if (!res.ok) {
+          var msg = (data && data.detail) ? data.detail : (res.statusText || "Request failed");
+          throw new Error(msg);
+        }
+        return data;
+      });
+    });
+  }
+
+  // Ollama structured endpoints come back as a JSON string containing JSON.
+  // Unwrap once more if what we got is still a string.
+  function unwrap(data) {
+    if (typeof data === "string") {
+      try { return JSON.parse(data); } catch(e) { return data; }
+    }
+    return data;
+  }
+
+  function qs(params) {
+    var parts = [];
+    for (var k in params) {
+      if (params[k] === undefined || params[k] === null) continue;
+      parts.push(encodeURIComponent(k) + "=" + encodeURIComponent(params[k]));
+    }
+    return parts.length ? "?" + parts.join("&") : "";
+  }
+
+  // ---------- Markdown (minimal) ----------
+
+  function renderMarkdown(md) {
+    if (!md) return "";
+    var lines = md.replace(/\r\n/g, "\n").split("\n");
+    var html = [];
+    var inList = null;
+    var inTable = false;
+    var tableRows = [];
+
+    function closeList(){ if (inList) { html.push("</" + inList + ">"); inList = null; } }
+    function inline(text){
+      text = text.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      text = text.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      text = text.replace(/`([^`]+)`/g, "<code>$1</code>");
+      text = text.replace(/\*(.+?)\*/g, "<em>$1</em>");
+      return text;
+    }
+    function flushTable(){
+      if (!tableRows.length) return;
+      var rows = tableRows.filter(function(r){ return !/^\s*\|?\s*:?-+:?\s*(\|\s*:?-+:?\s*)*\|?\s*$/.test(r); });
+      html.push("<table>");
+      rows.forEach(function(r, i){
+        var cells = r.replace(/^\||\|$/g,"").split("|").map(function(c){return c.trim();});
+        var tag = i === 0 ? "th" : "td";
+        html.push("<tr>" + cells.map(function(c){ return "<"+tag+">" + inline(c) + "</"+tag+">"; }).join("") + "</tr>");
+      });
+      html.push("</table>");
+      tableRows = [];
+      inTable = false;
+    }
+
+    lines.forEach(function(line){
+      if (/^\s*\|.*\|\s*$/.test(line)) {
+        inTable = true;
+        tableRows.push(line);
+        return;
+      } else if (inTable) {
+        flushTable();
+      }
+
+      var h = line.match(/^(#{1,3})\s+(.*)$/);
+      if (h) {
+        closeList();
+        var level = h[1].length;
+        html.push("<h" + level + ">" + inline(h[2]) + "</h" + level + ">");
+        return;
+      }
+      var ul = line.match(/^\s*[-*]\s+(.*)$/);
+      if (ul) {
+        if (inList !== "ul") { closeList(); html.push("<ul>"); inList = "ul"; }
+        html.push("<li>" + inline(ul[1]) + "</li>");
+        return;
+      }
+      var ol = line.match(/^\s*\d+\.\s+(.*)$/);
+      if (ol) {
+        if (inList !== "ol") { closeList(); html.push("<ol>"); inList = "ol"; }
+        html.push("<li>" + inline(ol[1]) + "</li>");
+        return;
+      }
+      closeList();
+      if (line.trim() === "") return;
+      html.push("<p>" + inline(line.trim()) + "</p>");
+    });
+    closeList();
+    flushTable();
+    return html.join("\n");
+  }
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function loadingLine(text) {
+    return '<div class="loading-line"><span class="spinner"></span>' + escapeHtml(text) + '</div>';
+  }
+  function errorBox(text) {
+    return '<div class="error-box">' + escapeHtml(text) + '</div>';
+  }
+
+  // ---------- Sidebar / topics ----------
+
+  function loadTopics() {
+    return api("/db/load_topics").then(function(rows){
+      State.topics = rows || [];
+      renderTopics();
+    }).catch(function(err){
+      els.topicsList.innerHTML = '<p class="topics-empty">Couldn\'t reach the backend. Check the API address in the sidebar footer.</p>';
+    });
+  }
+
+  function renderTopics() {
+    if (!State.topics.length) {
+      els.topicsList.innerHTML = '<p class="topics-empty">No topics yet. Add one above to generate your first study guide.</p>';
+      return;
+    }
+    els.topicsList.innerHTML = State.topics.map(function(t){
+      var active = t.id === State.kitId ? " active" : "";
+      return '<div class="topic-card' + active + '" data-id="' + t.id + '">' +
+        '<span class="topic-name">' + escapeHtml(t.topic) + '</span>' +
+        '<button class="topic-del" data-id="' + t.id + '" title="Delete topic" aria-label="Delete topic">&times;</button>' +
+      '</div>';
+    }).join("");
+
+    els.topicsList.querySelectorAll(".topic-card").forEach(function(card){
+      card.addEventListener("click", function(e){
+        if (e.target.classList.contains("topic-del")) return;
+        selectTopic(parseInt(card.getAttribute("data-id"), 10));
+      });
+    });
+    els.topicsList.querySelectorAll(".topic-del").forEach(function(btn){
+      btn.addEventListener("click", function(e){
+        e.stopPropagation();
+        deleteTopic(parseInt(btn.getAttribute("data-id"), 10));
+      });
+    });
+  }
+
+  function deleteTopic(id) {
+    if (!confirm("Delete this topic and everything generated for it?")) return;
+    api("/db/delete_study_kit/" + id, { method: "DELETE" }).then(function(){
+      State.topics = State.topics.filter(function(t){ return t.id !== id; });
+      if (State.kitId === id) resetToNoTopic();
+      renderTopics();
+    }).catch(function(err){ alert("Couldn't delete: " + err.message); });
+  }
+
+  function resetToNoTopic() {
+    State.kitId = null;
+    State.topic = "";
+    State.studyGuide = "";
+    State.flashcards = null;
+    State.mcqs = null;
+    State.questions = null;
+    State.chatMessages = [];
+    els.topicTitle.textContent = "Pick or add a topic";
+    els.notesBody.innerHTML = '<div class="empty-state"><div class="eyebrow">Getting started</div><h3>No topic selected</h3><p>Add a topic in the sidebar to generate a study guide from a Wikipedia summary.</p></div>';
+    renderFlashcardsPrompt();
+    renderMcqsPrompt();
+    renderQuestionsPrompt();
+  }
+
+  // ---------- New topic ----------
+
+  function addNewTopic() {
+    var topic = els.newTopicInput.value.trim();
+    if (!topic) return;
+    els.newTopicBtn.disabled = true;
+    els.topicTitle.textContent = topic;
+    els.notesBody.innerHTML = loadingLine("Fetching Wikipedia and generating notes for \u201c" + escapeHtml(topic) + "\u201d\u2026");
+
+    api("/notes" + qs({ topic: topic }), { method: "POST" }).then(function(data){
+      State.kitId = data.id;
+      State.topic = data.topic;
+      State.studyGuide = data.study_guide;
+      State.flashcards = null;
+      State.mcqs = null;
+      State.questions = null;
+      State.chatMessages = [];
+      State.topics.push({ id: data.id, topic: data.topic });
+      renderTopics();
+      renderNotes();
+      renderFlashcardsPrompt();
+      renderMcqsPrompt();
+      renderQuestionsPrompt();
+      switchTab("notes");
+      els.newTopicInput.value = "";
+    }).catch(function(err){
+      els.notesBody.innerHTML = errorBox("Couldn't generate notes: " + err.message);
+    }).finally(function(){
+      els.newTopicBtn.disabled = false;
+    });
+  }
+
+  // ---------- Select / load a saved topic ----------
+
+  function selectTopic(id) {
+    State.kitId = id;
+    renderTopics();
+    els.notesBody.innerHTML = loadingLine("Loading study kit\u2026");
+    api("/db/load_study_kit" + qs({ kit_id: id })).then(function(kit){
+      State.topic = kit.topic;
+      State.studyGuide = kit.study_guide || "";
+      State.flashcards = kit.flash_cards ? unwrap(kit.flash_cards) : null;
+      State.mcqs = kit.mcqs ? unwrap(kit.mcqs) : null;
+      State.questions = kit.qs ? unwrap(kit.qs) : null;
+      State.chatMessages = kit.message_list || [];
+      els.topicTitle.textContent = kit.topic;
+      renderNotes();
+      renderFlashcardsPrompt();
+      renderMcqsPrompt();
+      renderQuestionsPrompt();
+      switchTab("notes");
+    }).catch(function(err){
+      els.notesBody.innerHTML = errorBox("Couldn't load this topic: " + err.message);
+    });
+  }
+
+  // ---------- Tabs ----------
+
+  function switchTab(name) {
+    State.activeTab = name;
+    els.tabs.forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab") === name); });
+    els.panels.forEach(function(p){ p.classList.toggle("active", p.id === "panel-" + name); });
+  }
+
+  els.tabs.forEach(function(t){
+    t.addEventListener("click", function(){ switchTab(t.getAttribute("data-tab")); });
+  });
+
+  // ---------- Notes tab (no regenerate — see project notes) ----------
+
+  function renderNotes() {
+    var html = '<div class="notes-md">' + renderMarkdown(State.studyGuide) + '</div>' +
+    '<div class="chat-panel">' +
+      '<div class="panel-eyebrow">Ask about these notes</div>' +
+      '<div class="chat-messages" id="chatMessages"></div>' +
+      '<div class="chat-input-row">' +
+        '<input type="text" id="chatInput" placeholder="Ask something about this topic\u2026" />' +
+        '<button class="btn-secondary" id="chatSendBtn">Send</button>' +
+      '</div>' +
+    '</div>';
+    els.notesBody.innerHTML = html;
+    renderChatMessages();
+
+    document.getElementById("chatSendBtn").addEventListener("click", sendChatMessage);
+    document.getElementById("chatInput").addEventListener("keydown", function(e){
+      if (e.key === "Enter") sendChatMessage();
+    });
+  }
+
+  function renderChatMessages() {
+    var box = document.getElementById("chatMessages");
+    if (!box) return;
+    if (!State.chatMessages.length) {
+      box.innerHTML = '<p style="color:var(--faint);font-size:12.5px;">No questions asked yet.</p>';
+      return;
+    }
+    box.innerHTML = State.chatMessages.map(function(m){
+      var role = m.role === "user" ? "user" : "assistant";
+      return '<div class="chat-msg ' + role + '">' + escapeHtml(m.content || "") + '</div>';
+    }).join("");
+    box.scrollTop = box.scrollHeight;
+  }
+
+  function sendChatMessage() {
+    var input = document.getElementById("chatInput");
+    var text = input.value.trim();
+    if (!text || !State.kitId) return;
+    var newMessages = State.chatMessages.concat([{ role: "user", content: text }]);
+    State.chatMessages = newMessages;
+    renderChatMessages();
+    input.value = "";
+    input.disabled = true;
+
+    api("/notes/chat" + qs({ kit_id: State.kitId }), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(newMessages)
+    }).then(function(reply){
+      State.chatMessages = State.chatMessages.concat([reply]);
+      renderChatMessages();
+    }).catch(function(err){
+      State.chatMessages = State.chatMessages.concat([{ role: "assistant", content: "(Couldn't get a reply: " + err.message + ")" }]);
+      renderChatMessages();
+    }).finally(function(){
+      input.disabled = false;
+      input.focus();
+    });
+  }
+
+  // ---------- Flashcards tab ----------
+
+  function renderFlashcardsPrompt() {
+    if (!State.kitId) {
+      els.flashcardsBody.innerHTML = '<div class="empty-state"><div class="eyebrow">Getting started</div><h3>No topic selected</h3><p>Pick a topic first.</p></div>';
+      return;
+    }
+    if (State.flashcards && State.flashcards.flash_cards) {
+      renderFlashcards();
+      return;
+    }
+    els.flashcardsBody.innerHTML = '<div class="empty-state">' +
+      '<div class="eyebrow">Flashcards</div>' +
+      '<h3>No flashcards yet</h3>' +
+      '<p>Generate a set from your current notes.</p>' +
+      '<button class="btn-primary" id="genFlashcardsBtn">Generate flashcards</button>' +
+    '</div>';
+    document.getElementById("genFlashcardsBtn").addEventListener("click", generateFlashcards);
+  }
+
+  function generateFlashcards() {
+    els.flashcardsBody.innerHTML = loadingLine("Writing flashcards\u2026");
+    api("/notes/flash_cards" + qs({ kit_id: State.kitId })).then(function(data){
+      State.flashcards = unwrap(data);
+      renderFlashcards();
+    }).catch(function(err){
+      els.flashcardsBody.innerHTML = errorBox("Couldn't generate flashcards: " + err.message);
+    });
+  }
+
+  function renderFlashcards() {
+    var cards = (State.flashcards && State.flashcards.flash_cards) || [];
+    var html = '<div class="panel-header">' +
+      '<span class="hint">' + cards.length + ' cards &middot; click to flip</span>' +
+      '<button class="btn-secondary" id="regenFlashcardsBtn">Regenerate</button>' +
+    '</div><div class="cards-grid">';
+    cards.forEach(function(c){
+      html += '<div class="flip-card"><div class="flip-inner">' +
+        '<div class="flip-face flip-front"><span class="front-label">Front</span>' + escapeHtml(c.front) + '</div>' +
+        '<div class="flip-face flip-back"><span class="front-label">Back</span>' + escapeHtml(c.back) + '</div>' +
+      '</div></div>';
+    });
+    html += '</div>';
+    els.flashcardsBody.innerHTML = html;
+    document.getElementById("regenFlashcardsBtn").addEventListener("click", generateFlashcards);
+    els.flashcardsBody.querySelectorAll(".flip-card").forEach(function(card){
+      card.addEventListener("click", function(){ card.classList.toggle("flipped"); });
+    });
+  }
+
+  // ---------- MCQs tab ----------
+
+  function renderMcqsPrompt() {
+    if (!State.kitId) {
+      els.mcqsBody.innerHTML = '<div class="empty-state"><div class="eyebrow">Getting started</div><h3>No topic selected</h3><p>Pick a topic first.</p></div>';
+      return;
+    }
+    if (State.mcqs && State.mcqs.mcqs) {
+      renderMcqs();
+      return;
+    }
+    els.mcqsBody.innerHTML = '<div class="empty-state">' +
+      '<div class="eyebrow">Multiple choice</div>' +
+      '<h3>No MCQs yet</h3>' +
+      '<p>Generate a practice quiz from your current notes.</p>' +
+      '<button class="btn-primary" id="genMcqsBtn">Generate MCQs</button>' +
+    '</div>';
+    document.getElementById("genMcqsBtn").addEventListener("click", generateMcqs);
+  }
+
+  function generateMcqs() {
+    els.mcqsBody.innerHTML = loadingLine("Writing multiple-choice questions\u2026");
+    api("/notes/mcqs" + qs({ kit_id: State.kitId })).then(function(data){
+      State.mcqs = unwrap(data);
+      renderMcqs();
+    }).catch(function(err){
+      els.mcqsBody.innerHTML = errorBox("Couldn't generate MCQs: " + err.message);
+    });
+  }
+
+  function renderMcqs() {
+    var items = (State.mcqs && State.mcqs.mcqs) || [];
+    var html = '<div class="panel-header">' +
+      '<span class="hint">' + items.length + ' questions</span>' +
+      '<button class="btn-secondary" id="regenMcqsBtn">Regenerate</button>' +
+    '</div><div class="mcq-list">';
+    items.forEach(function(q, qi){
+      html += '<div class="mcq-item" data-qi="' + qi + '"><p class="mcq-q">' + (qi+1) + '. ' + escapeHtml(q.question) + '</p><div class="mcq-options">';
+      q.options.forEach(function(opt, oi){
+        html += '<label class="mcq-option" data-qi="' + qi + '" data-oi="' + oi + '">' +
+          '<input type="radio" name="mcq-' + qi + '" value="' + oi + '" />' +
+          escapeHtml(opt) + '</label>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div><div style="margin-top:8px;"><button class="btn-primary" id="checkMcqsBtn">Check answers</button></div>' +
+      '<div id="mcqScoreArea"></div>';
+    els.mcqsBody.innerHTML = html;
+    document.getElementById("regenMcqsBtn").addEventListener("click", generateMcqs);
+    document.getElementById("checkMcqsBtn").addEventListener("click", checkMcqAnswers);
+  }
+
+  function checkMcqAnswers() {
+    var items = (State.mcqs && State.mcqs.mcqs) || [];
+    var score = 0;
+    items.forEach(function(q, qi){
+      var selected = els.mcqsBody.querySelector('input[name="mcq-' + qi + '"]:checked');
+      var selectedIdx = selected ? parseInt(selected.value, 10) : null;
+      if (selectedIdx === q.answer) score++;
+      els.mcqsBody.querySelectorAll('.mcq-option[data-qi="' + qi + '"]').forEach(function(optEl){
+        var oi = parseInt(optEl.getAttribute("data-oi"), 10);
+        optEl.classList.remove("correct", "incorrect");
+        if (oi === q.answer) optEl.classList.add("correct");
+        else if (oi === selectedIdx) optEl.classList.add("incorrect");
+      });
+    });
+    var area = document.getElementById("mcqScoreArea");
+    area.innerHTML = '<div class="score-banner"><span class="big">' + score + ' / ' + items.length + '</span><span>correct</span></div>';
+    area.scrollIntoView({ behavior: "smooth", block: "nearest" });
+  }
+
+  // ---------- Questions tab ----------
+
+  function renderQuestionsPrompt() {
+    if (!State.kitId) {
+      els.questionsBody.innerHTML = '<div class="empty-state"><div class="eyebrow">Getting started</div><h3>No topic selected</h3><p>Pick a topic first.</p></div>';
+      return;
+    }
+    if (State.questions && State.questions.questions) {
+      renderQuestions();
+      return;
+    }
+    els.questionsBody.innerHTML = '<div class="empty-state">' +
+      '<div class="eyebrow">Short answer</div>' +
+      '<h3>No practice questions yet</h3>' +
+      '<p>Generate short-answer questions from your current notes.</p>' +
+      '<button class="btn-primary" id="genQuestionsBtn">Generate questions</button>' +
+    '</div>';
+    document.getElementById("genQuestionsBtn").addEventListener("click", generateQuestions);
+  }
+
+  function generateQuestions() {
+    els.questionsBody.innerHTML = loadingLine("Writing practice questions\u2026");
+    api("/notes/qs" + qs({ kit_id: State.kitId })).then(function(data){
+      State.questions = unwrap(data);
+      renderQuestions();
+    }).catch(function(err){
+      els.questionsBody.innerHTML = errorBox("Couldn't generate questions: " + err.message);
+    });
+  }
+
+  function renderQuestions() {
+    var items = (State.questions && State.questions.questions) || [];
+    var html = '<div class="panel-header">' +
+      '<span class="hint">' + items.length + ' questions &middot; graded by the model</span>' +
+      '<button class="btn-secondary" id="regenQuestionsBtn">Regenerate</button>' +
+    '</div><div class="qs-list">';
+    items.forEach(function(q, qi){
+      html += '<div class="qs-item" data-qi="' + qi + '">' +
+        '<p class="qs-q">' + (qi+1) + '. ' + escapeHtml(q) + '</p>' +
+        '<textarea placeholder="Type your answer\u2026" data-qi="' + qi + '"></textarea>' +
+        '<div class="qs-grade" data-qi="' + qi + '" style="display:none;"></div>' +
+      '</div>';
+    });
+    html += '</div><div style="margin-top:16px;"><button class="btn-primary" id="submitQuestionsBtn">Submit for grading</button></div>';
+    els.questionsBody.innerHTML = html;
+    document.getElementById("regenQuestionsBtn").addEventListener("click", generateQuestions);
+    document.getElementById("submitQuestionsBtn").addEventListener("click", submitQuestionsForGrading);
+  }
+
+  function submitQuestionsForGrading() {
+    var items = (State.questions && State.questions.questions) || [];
+    var qaList = items.map(function(q, qi){
+      var ta = els.questionsBody.querySelector('textarea[data-qi="' + qi + '"]');
+      return { question: q, answer: ta ? ta.value.trim() : "" };
+    });
+    var btn = document.getElementById("submitQuestionsBtn");
+    btn.disabled = true;
+    btn.textContent = "Grading\u2026";
+
+    api("/notes/qs/grade" + qs({ kit_id: State.kitId }), {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(qaList)
+    }).then(function(data){
+      var result = unwrap(data);
+      var grades = (result && result.qa_grades) || [];
+      grades.forEach(function(g, gi){
+        var box = els.questionsBody.querySelector('.qs-grade[data-qi="' + gi + '"]');
+        if (!box) return;
+        box.style.display = "block";
+        box.innerHTML = '<span class="marks">' + g.marks + ' / 10</span>' +
+          '<p class="remarks">' + escapeHtml(g.remarks) + '</p>';
+      });
+    }).catch(function(err){
+      alert("Couldn't grade answers: " + err.message);
+    }).finally(function(){
+      btn.disabled = false;
+      btn.textContent = "Submit for grading";
+    });
+  }
+
+  // ---------- API base config ----------
+
+  els.apiBaseBtn.addEventListener("click", function(){
+    var val = prompt("Backend API address:", CONFIG.apiBase);
+    if (val) {
+      CONFIG.apiBase = val.replace(/\/$/, "");
+      els.apiBaseBtn.textContent = "API: " + CONFIG.apiBase;
+      loadTopics();
+    }
+  });
+
+  // ---------- Init ----------
+
+  els.newTopicBtn.addEventListener("click", addNewTopic);
+  els.newTopicInput.addEventListener("keydown", function(e){ if (e.key === "Enter") addNewTopic(); });
+  els.apiBaseBtn.textContent = "API: " + CONFIG.apiBase;
+
+  loadTopics();
+
+})();
+</script>
 </body>
 </html>
