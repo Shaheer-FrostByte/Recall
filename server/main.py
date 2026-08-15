@@ -11,6 +11,8 @@ app.add_middleware(
     allow_headers=["*"]
 )
 
+db.db_init()
+
 
 def get_kit(kit_id: int):
     kit = db.load_study_kit(kit_id)

@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Study Kit</title>
+<title>Recall — Turn any topic into a study kit</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -58,9 +58,9 @@
   .brand{
     font-family:var(--serif);
     font-weight:900;
-    font-size:22px;
+    font-size:26px;
     letter-spacing:-0.5px;
-    margin:0 0 2px 0;
+    margin:0 0 4px 0;
     line-height:1.05;
   }
   .brand-sub{
@@ -68,7 +68,7 @@
     color:var(--faint);
     margin:0 0 22px 0;
     text-transform:uppercase;
-    letter-spacing:1.6px;
+    letter-spacing:1.4px;
   }
   .new-topic-row{
     display:flex;
@@ -150,23 +150,6 @@
     padding:8px 0;
     line-height:1.6;
   }
-  .sidebar-footer{
-    padding-top:12px;
-    border-top:1px solid var(--border);
-    margin-top:12px;
-  }
-  .api-base-btn{
-    background:none;
-    border:none;
-    color:var(--faint);
-    font-size:10.5px;
-    font-family:var(--mono);
-    padding:4px 0;
-    width:100%;
-    text-align:left;
-  }
-  .api-base-btn:hover{color:var(--ink);}
-
   /* ---------- MAIN ---------- */
   .main{
     flex:1;
@@ -487,8 +470,8 @@
 <body>
 
 <aside class="sidebar" id="sidebar">
-  <p class="brand">Study<br>Kit</p>
-  <p class="brand-sub">Notes &middot; Cards &middot; Quizzes</p>
+  <p class="brand">Recall</p>
+  <p class="brand-sub">Study kits &middot; Notes &middot; Cards &middot; Quizzes</p>
 
   <div class="new-topic-row">
     <input id="newTopicInput" type="text" placeholder="Add a topic&hellip;" maxlength="120" />
@@ -498,10 +481,6 @@
   <p class="topics-label">Topics</p>
   <div class="topics-list" id="topicsList">
     <p class="topics-empty">No topics yet. Add one above to generate your first study guide.</p>
-  </div>
-
-  <div class="sidebar-footer">
-    <button class="api-base-btn" id="apiBaseBtn">API: http://127.0.0.1:8000</button>
   </div>
 </aside>
 
@@ -564,7 +543,6 @@
     topicsList: document.getElementById("topicsList"),
     newTopicInput: document.getElementById("newTopicInput"),
     newTopicBtn: document.getElementById("newTopicBtn"),
-    apiBaseBtn: document.getElementById("apiBaseBtn"),
     topicTitle: document.getElementById("topicTitle"),
     notesBody: document.getElementById("notesBody"),
     flashcardsBody: document.getElementById("flashcardsBody"),
@@ -759,14 +737,23 @@
     els.topicTitle.textContent = topic;
     els.notesBody.innerHTML = loadingLine("Fetching Wikipedia and generating notes for \u201c" + escapeHtml(topic) + "\u201d\u2026");
 
+    // Clear the other tabs right away — don't wait for notes to finish
+    // generating, or they'll keep showing the previous topic's content
+    // for however long that takes.
+    State.kitId = null;
+    State.flashcards = null;
+    State.mcqs = null;
+    State.questions = null;
+    State.chatMessages = [];
+    renderTopics();
+    renderFlashcardsPrompt();
+    renderMcqsPrompt();
+    renderQuestionsPrompt();
+
     api("/notes" + qs({ topic: topic }), { method: "POST" }).then(function(data){
       State.kitId = data.id;
       State.topic = data.topic;
       State.studyGuide = data.study_guide;
-      State.flashcards = null;
-      State.mcqs = null;
-      State.questions = null;
-      State.chatMessages = [];
       State.topics.push({ id: data.id, topic: data.topic });
       renderTopics();
       renderNotes();
@@ -1081,22 +1068,10 @@
     });
   }
 
-  // ---------- API base config ----------
-
-  els.apiBaseBtn.addEventListener("click", function(){
-    var val = prompt("Backend API address:", CONFIG.apiBase);
-    if (val) {
-      CONFIG.apiBase = val.replace(/\/$/, "");
-      els.apiBaseBtn.textContent = "API: " + CONFIG.apiBase;
-      loadTopics();
-    }
-  });
-
   // ---------- Init ----------
 
   els.newTopicBtn.addEventListener("click", addNewTopic);
   els.newTopicInput.addEventListener("keydown", function(e){ if (e.key === "Enter") addNewTopic(); });
-  els.apiBaseBtn.textContent = "API: " + CONFIG.apiBase;
 
   loadTopics();
 

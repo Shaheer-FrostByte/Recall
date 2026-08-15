@@ -106,5 +106,3 @@ def delete_study_kit(kit_id: int):
     connection.commit()
     connection.close()
 
-
-db_init()
