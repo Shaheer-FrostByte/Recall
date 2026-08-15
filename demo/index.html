@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Recall — Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,600;9..144,900&family=Inter:wght@400;500;600;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#FFFFFF;
+    --panel:#F5F5F3;
+    --panel2:#FAFAF9;
+    --ink:#111111;
+    --sub:#767670;
+    --faint:#A9A9A2;
+    --accent:#D62828;
+    --accent-soft:#FBE3E3;
+    --accent-dark:#A61E1E;
+    --border:#E7E7E3;
+    --border-strong:#D8D8D2;
+    --serif:'Fraunces',serif;
+    --sans:'Inter',system-ui,sans-serif;
+    --mono:'IBM Plex Mono',monospace;
+    --radius:8px;
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;height:100%;}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    display:flex;
+    flex-direction:column;
+    height:100vh;
+    overflow:hidden;
+    -webkit-font-smoothing:antialiased;
+  }
+  ::selection{background:var(--accent-soft);color:var(--accent-dark);}
+  button{font-family:inherit;cursor:pointer;}
+  input,textarea{font-family:inherit;}
+
+  /* ---------- demo banner ---------- */
+  .demo-banner{
+    background:var(--ink);
+    color:#fff;
+    font-size:12.5px;
+    padding:9px 20px;
+    text-align:center;
+    line-height:1.5;
+    flex-shrink:0;
+  }
+  .demo-banner strong{color:#fff;}
+  .demo-banner .accent{color:#F5A6A6;}
+
+  .body-row{
+    flex:1;
+    display:flex;
+    min-height:0;
+  }
+
+  /* ---------- SIDEBAR ---------- */
+  .sidebar{
+    width:250px;
+    min-width:250px;
+    background:var(--panel2);
+    border-right:1px solid var(--border);
+    display:flex;
+    flex-direction:column;
+    padding:26px 20px;
+    overflow:hidden;
+  }
+  .brand{
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:26px;
+    letter-spacing:-0.5px;
+    margin:0 0 4px 0;
+    line-height:1.05;
+  }
+  .brand-sub{
+    font-size:10.5px;
+    color:var(--faint);
+    margin:0 0 26px 0;
+    text-transform:uppercase;
+    letter-spacing:1.4px;
+  }
+  .topics-label{
+    font-size:10.5px;
+    color:var(--faint);
+    text-transform:uppercase;
+    letter-spacing:1.6px;
+    margin:0 0 10px 0;
+    font-weight:600;
+  }
+  .topics-list{
+    flex:1;
+    overflow-y:auto;
+    display:flex;
+    flex-direction:column;
+  }
+  .topic-card{
+    padding:12px 2px;
+    border-bottom:1px solid var(--border);
+    cursor:pointer;
+  }
+  .topic-card:first-child{border-top:1px solid var(--border);}
+  .topic-name{
+    font-size:13.5px;
+    color:var(--ink);
+    display:block;
+  }
+  .topic-sub{
+    font-size:10.5px;
+    color:var(--faint);
+    margin-top:2px;
+    display:block;
+  }
+  .topic-card.active .topic-name{color:var(--accent);font-weight:600;}
+
+  /* ---------- MAIN ---------- */
+  .main{
+    flex:1;
+    display:flex;
+    flex-direction:column;
+    min-width:0;
+    overflow:hidden;
+  }
+  .topbar{
+    padding:30px 44px 0 44px;
+  }
+  .topic-title{
+    font-family:var(--serif);
+    font-weight:900;
+    font-size:32px;
+    letter-spacing:-0.5px;
+    margin:0 0 18px 0;
+    color:var(--ink);
+  }
+  .tabs{
+    display:flex;
+    gap:28px;
+    border-bottom:1px solid var(--border);
+  }
+  .tab{
+    background:none;
+    border:none;
+    color:var(--sub);
+    font-size:10.5px;
+    font-weight:600;
+    text-transform:uppercase;
+    letter-spacing:1.2px;
+    padding:0 0 12px 0;
+    border-bottom:2px solid transparent;
+  }
+  .tab.active{color:var(--ink);border-bottom-color:var(--accent);}
+
+  .content{
+    flex:1;
+    overflow-y:auto;
+    padding:30px 44px 44px 44px;
+  }
+  .panel{display:none;}
+  .panel.active{display:block;animation:fade 0.15s ease;}
+  @keyframes fade{from{opacity:0;}to{opacity:1;}}
+
+  .btn-primary{
+    background:var(--accent);
+    color:#fff;
+    border:none;
+    border-radius:var(--radius);
+    padding:11px 20px;
+    font-size:13px;
+    font-weight:600;
+  }
+  .btn-primary:hover{background:var(--accent-dark);}
+  .btn-primary:disabled{opacity:0.5;cursor:default;}
+  .btn-secondary{
+    background:transparent;
+    color:var(--ink);
+    border:1px solid var(--ink);
+    border-radius:var(--radius);
+    padding:9px 16px;
+    font-size:12.5px;
+    font-weight:500;
+  }
+  .btn-secondary:hover{background:var(--ink);color:#fff;}
+  .btn-secondary:disabled{opacity:0.4;cursor:default;}
+
+  .panel-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:22px;
+    gap:12px;
+    padding-bottom:14px;
+    border-bottom:1px solid var(--border);
+  }
+  .panel-header .hint{
+    font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;
+  }
+
+  .empty-state{padding:60px 20px;color:var(--sub);max-width:420px;}
+  .empty-state .eyebrow{font-size:10.5px;font-weight:700;text-transform:uppercase;letter-spacing:1.5px;color:var(--accent);margin-bottom:10px;}
+  .empty-state h3{font-family:var(--serif);font-weight:900;font-size:24px;color:var(--ink);margin:0 0 8px 0;letter-spacing:-0.3px;}
+  .empty-state p{font-size:13.5px;color:var(--sub);margin:0 0 20px 0;line-height:1.6;}
+
+  .loading-line{
+    display:flex;align-items:center;gap:10px;
+    color:var(--sub);font-size:13px;padding:24px 0;
+  }
+  .spinner{
+    width:13px;height:13px;
+    border:2px solid var(--border-strong);
+    border-top-color:var(--accent);
+    border-radius:50%;
+    animation:spin 0.7s linear infinite;
+  }
+  @keyframes spin{to{transform:rotate(360deg);}}
+
+  /* disclaimer chip, reused wherever hardcoded results appear */
+  .disclaimer{
+    display:flex;
+    gap:10px;
+    align-items:flex-start;
+    background:var(--accent-soft);
+    border-left:3px solid var(--accent);
+    color:var(--accent-dark);
+    border-radius:0 var(--radius) var(--radius) 0;
+    padding:12px 16px;
+    font-size:12.5px;
+    line-height:1.55;
+    margin-bottom:20px;
+    max-width:640px;
+  }
+  .disclaimer .mark{font-size:15px;line-height:1;flex-shrink:0;}
+
+  /* markdown notes */
+  .notes-md{font-size:15px;line-height:1.75;max-width:680px;}
+  .notes-md h1,.notes-md h2{font-family:var(--serif);font-weight:900;color:var(--ink);letter-spacing:-0.3px;margin:30px 0 12px 0;}
+  .notes-md h1{font-size:24px;margin-top:0;}
+  .notes-md h2{font-size:21px;}
+  .notes-md h2::before{content:"";display:inline-block;width:22px;height:3px;background:var(--accent);margin-right:10px;vertical-align:middle;}
+  .notes-md h3{font-size:15.5px;color:var(--ink);margin:20px 0 8px 0;font-weight:700;}
+  .notes-md p{margin:0 0 13px 0;color:#33332F;}
+  .notes-md ul,.notes-md ol{margin:0 0 13px 0;padding-left:20px;color:#33332F;}
+  .notes-md li{margin-bottom:6px;}
+  .notes-md strong{color:var(--ink);font-weight:700;}
+
+  /* disabled chat, shown for parity with the real app */
+  .chat-panel{
+    max-width:680px;
+    margin-top:28px;
+    border-top:1px solid var(--border);
+    padding-top:20px;
+  }
+  .chat-panel .panel-eyebrow{
+    font-size:10.5px;color:var(--faint);text-transform:uppercase;letter-spacing:1.2px;font-weight:600;margin-bottom:10px;
+  }
+  .chat-disabled-note{
+    font-size:12.5px;color:var(--faint);margin:0 0 12px 0;line-height:1.5;
+  }
+  .chat-input-row{display:flex;gap:8px;}
+  .chat-input-row input{
+    flex:1;background:var(--panel);border:1px solid var(--border);border-radius:var(--radius);
+    color:var(--faint);padding:10px 12px;font-size:13.5px;
+  }
+  .chat-input-row button{
+    background:var(--panel);color:var(--faint);border:1px solid var(--border);border-radius:var(--radius);
+    padding:9px 16px;font-size:12.5px;font-weight:500;
+  }
+
+  /* flashcards */
+  .cards-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:14px;}
+  .flip-card{height:150px;perspective:1000px;cursor:pointer;}
+  .flip-inner{position:relative;width:100%;height:100%;transition:transform 0.4s;transform-style:preserve-3d;}
+  .flip-card.flipped .flip-inner{transform:rotateY(180deg);}
+  .flip-face{position:absolute;inset:0;backface-visibility:hidden;border-radius:var(--radius);padding:16px;display:flex;flex-direction:column;justify-content:center;font-size:13px;line-height:1.5;}
+  .flip-face .front-label{font-size:9.5px;color:var(--accent);text-transform:uppercase;letter-spacing:1.2px;font-weight:700;margin-bottom:8px;}
+  .flip-front{background:var(--panel);color:var(--ink);}
+  .flip-back{background:var(--ink);color:#fff;transform:rotateY(180deg);}
+  .flip-back .front-label{color:#F5A6A6;}
+
+  /* mcqs */
+  .mcq-list{display:flex;flex-direction:column;gap:16px;max-width:640px;}
+  .mcq-item{background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+  .mcq-q{font-size:14px;color:var(--ink);margin:0 0 12px 0;font-weight:600;}
+  .mcq-options{display:flex;flex-direction:column;gap:8px;}
+  .mcq-option{display:flex;align-items:center;gap:10px;padding:9px 11px;border-radius:6px;border:1px solid var(--border);font-size:13.5px;color:#33332F;background:#fff;}
+  .mcq-option input{accent-color:var(--accent);}
+  .mcq-option.correct{border-color:#2E7D46;background:#E7F3EA;color:#1F5C31;}
+  .mcq-option.incorrect{border-color:var(--accent);background:var(--accent-soft);color:var(--accent-dark);}
+  .score-banner{display:flex;align-items:center;gap:12px;background:var(--ink);color:#fff;border-radius:var(--radius);padding:16px 18px;margin-bottom:18px;font-size:14px;}
+  .score-banner .big{font-family:var(--serif);font-weight:900;font-size:24px;color:#fff;}
+
+  /* short questions */
+  .qs-list{display:flex;flex-direction:column;gap:18px;max-width:640px;}
+  .qs-item{background:var(--panel2);border:1px solid var(--border);border-radius:var(--radius);padding:16px 18px;}
+  .qs-q{font-size:14px;color:var(--ink);margin:0 0 10px 0;font-weight:600;}
+  .qs-item textarea{width:100%;background:#fff;border:1px solid var(--border-strong);border-radius:6px;color:var(--ink);padding:10px 12px;font-size:13.5px;resize:vertical;min-height:64px;outline:none;}
+  .qs-item textarea:focus{border-color:var(--ink);}
+  .qs-grade{margin-top:12px;padding-top:12px;border-top:1px solid var(--border);font-size:13px;}
+  .qs-grade .marks{font-family:var(--serif);font-weight:900;color:var(--accent);font-size:15px;}
+  .qs-grade .remarks{color:var(--sub);margin-top:5px;line-height:1.55;}
+  .qs-grade .fake-tag{
+    display:inline-block;margin-left:8px;font-size:9.5px;font-weight:700;text-transform:uppercase;
+    letter-spacing:0.8px;color:var(--accent-dark);background:var(--accent-soft);padding:2px 7px;border-radius:4px;
+    vertical-align:middle;
+  }
+
+  ::-webkit-scrollbar{width:9px;height:9px;}
+  ::-webkit-scrollbar-track{background:transparent;}
+  ::-webkit-scrollbar-thumb{background:var(--border-strong);border-radius:5px;}
+  ::-webkit-scrollbar-thumb:hover{background:var(--faint);}
+  :focus-visible{outline:2px solid var(--accent);outline-offset:2px;}
+
+  @media(max-width:760px){
+    .sidebar{position:absolute;z-index:10;height:100%;transform:translateX(-100%);transition:transform 0.2s;background:#fff;}
+    .sidebar.open{transform:translateX(0);}
+    .topbar,.content{padding-left:20px;padding-right:20px;}
+    .topic-title{font-size:24px;}
+  }
+</style>
+</head>
+<body>
+
+<div class="demo-banner">
+  <strong>Static demo</strong> — <span class="accent">3 pre-loaded topics, no backend or LLM running.</span> Nothing here is generated live. <a href="#" style="color:#fff;text-decoration:underline;" id="bannerInfoLink">Get the real app →</a>
+</div>
+
+<div class="body-row">
+  <aside class="sidebar">
+    <p class="brand">Recall</p>
+    <p class="brand-sub">Study kits &middot; Demo</p>
+    <p class="topics-label">Sample topics</p>
+    <div class="topics-list" id="topicsList"></div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <p class="topic-title" id="topicTitle"></p>
+      <nav class="tabs">
+        <button class="tab active" data-tab="notes">Notes</button>
+        <button class="tab" data-tab="flashcards">Flashcards</button>
+        <button class="tab" data-tab="mcqs">MCQs</button>
+        <button class="tab" data-tab="questions">Questions</button>
+      </nav>
+    </div>
+    <div class="content">
+      <section class="panel active" id="panel-notes"><div id="notesBody"></div></section>
+      <section class="panel" id="panel-flashcards"><div id="flashcardsBody"></div></section>
+      <section class="panel" id="panel-mcqs"><div id="mcqsBody"></div></section>
+      <section class="panel" id="panel-questions"><div id="questionsBody"></div></section>
+    </div>
+  </main>
+</div>
+
+<script>
+(function(){
+
+  // ============================================================
+  // Hardcoded demo data — no backend, no network calls.
+  // Notes are intentionally moderate/uneven quality: this app is
+  // designed to run on a small local LLM (llama3.2:3b), and the
+  // real output looks like this, not like GPT-4 output.
+  // ============================================================
+
+  var DEMO_DATA = {
+    wwii: {
+      title: "World War II",
+      study_guide:
+        "## 1. Introduction\n" +
+        "World War II was a global war that lasted from 1939 to 1945. It involved most of the world's nations, eventually forming two opposing military alliances: the Allies and the Axis. It was the deadliest conflict in human history. This guide covers the causes, major events, key figures, and aftermath of the war.\n\n" +
+        "## 2. Detailed Study Guide\n" +
+        "### Causes of the War\n" +
+        "- The Treaty of Versailles created resentment in Germany after World War I.\n" +
+        "- Fascist and militarist governments rose to power in Germany, Italy, and Japan.\n" +
+        "- The League of Nations failed to stop early acts of aggression.\n" +
+        "- Germany invaded Poland in 1939, which started the war in Europe.\n\n" +
+        "### Major Events\n" +
+        "- 1939: Germany invades Poland. Britain and France declare war on Germany.\n" +
+        "- 1941: Germany invades the Soviet Union (Operation Barbarossa).\n" +
+        "- 1941: Japan attacks Pearl Harbor. The United States enters the war.\n" +
+        "- 1944: The D-Day landings take place in Normandy.\n" +
+        "- 1945: Germany surrenders in May. Japan surrenders in September after atomic bombs are dropped.\n\n" +
+        "### Key Figures\n" +
+        "- Adolf Hitler led Nazi Germany.\n" +
+        "- Winston Churchill was the Prime Minister of the United Kingdom for most of the war.\n" +
+        "- Franklin D. Roosevelt led the United States for most of the war.\n" +
+        "- Joseph Stalin led the Soviet Union.\n\n" +
+        "### Aftermath\n" +
+        "- The war caused an estimated 70 to 85 million deaths, including the Holocaust.\n" +
+        "- The United Nations was formed afterward to try to prevent future wars.\n" +
+        "- The United States and the Soviet Union became superpowers, which led to the Cold War.\n\n" +
+        "## 3. Summary\n" +
+        "World War II (1939–1945) was caused by German aggression following the Treaty of Versailles and the rise of fascism. Major events included the invasion of Poland, the attack on Pearl Harbor, the D-Day landings, and the war's end in 1945. Key leaders included Hitler, Churchill, Roosevelt, and Stalin. The war reshaped the global order and directly led into the Cold War.\n\n" +
+        "## 4. Cheat Sheet\n" +
+        "- Start: September 1, 1939 (Germany invades Poland)\n" +
+        "- End: September 2, 1945 (Japan surrenders)\n" +
+        "- Allies: UK, USA, USSR, France, China\n" +
+        "- Axis: Germany, Italy, Japan\n" +
+        "- Holocaust: genocide of six million Jews by Nazi Germany\n" +
+        "- D-Day: June 6, 1944 — Allied invasion of Normandy\n" +
+        "- Pearl Harbor: December 7, 1941\n" +
+        "- Atomic bombs dropped on Hiroshima and Nagasaki, August 1945\n" +
+        "- Estimated deaths: 70–85 million worldwide\n" +
+        "- Outcome: United Nations formed, Cold War begins",
+      flash_cards: [
+        {front:"When did World War II begin?", back:"September 1, 1939, when Germany invaded Poland."},
+        {front:"What event brought the US into the war?", back:"The Japanese attack on Pearl Harbor in December 1941."},
+        {front:"Who was the Prime Minister of the UK during most of WWII?", back:"Winston Churchill."},
+        {front:"What was D-Day?", back:"The Allied invasion of Normandy on June 6, 1944."},
+        {front:"What was the Holocaust?", back:"The genocide of six million Jews carried out by Nazi Germany."},
+        {front:"Which countries made up the main Axis powers?", back:"Germany, Italy, and Japan."},
+        {front:"When did Germany surrender?", back:"May 1945."},
+        {front:"When did Japan surrender?", back:"September 1945, after atomic bombs were dropped."},
+        {front:"What international organization formed after the war?", back:"The United Nations."},
+        {front:"What global conflict followed WWII?", back:"The Cold War, between the US and the Soviet Union."}
+      ],
+      mcqs: [
+        {question:"When did World War II begin?", options:["1939","1914","1945","1929"], answer:0},
+        {question:"What event caused the United States to join WWII?", options:["The invasion of Poland","The bombing of Pearl Harbor","The D-Day landings","The Treaty of Versailles"], answer:1},
+        {question:"Who was the leader of Nazi Germany?", options:["Joseph Stalin","Winston Churchill","Adolf Hitler","Benito Mussolini"], answer:2},
+        {question:"Which of these was part of the Axis powers?", options:["Germany, Italy, Japan","UK, France, USSR","USA, China, UK","Italy, France, Poland"], answer:0},
+        {question:"What was Operation Barbarossa?", options:["Germany's invasion of the Soviet Union","The Allied invasion of Normandy","Japan's attack on Pearl Harbor","The bombing of Britain"], answer:0},
+        {question:"When did the D-Day landings occur?", options:["June 6, 1944","December 7, 1941","September 1, 1939","May 8, 1945"], answer:0},
+        {question:"What was the Holocaust?", options:["A military campaign in North Africa","The genocide of six million Jews by Nazi Germany","A naval battle in the Pacific","An economic policy in Germany"], answer:1},
+        {question:"Which cities had atomic bombs dropped on them?", options:["Tokyo and Osaka","Hiroshima and Nagasaki","Kyoto and Yokohama","Nagoya and Kobe"], answer:1},
+        {question:"When did Germany surrender?", options:["May 1945","September 1945","January 1944","June 1944"], answer:0},
+        {question:"When did Japan formally surrender?", options:["May 1945","September 1945","August 1944","March 1945"], answer:1},
+        {question:"What treaty is considered a cause of WWII due to resentment in Germany?", options:["Treaty of Versailles","Treaty of Paris","Treaty of Tordesillas","Treaty of Westphalia"], answer:0},
+        {question:"Who was the President of the United States for most of WWII?", options:["Harry Truman","Franklin D. Roosevelt","Dwight Eisenhower","Woodrow Wilson"], answer:1},
+        {question:"What international organization was formed after WWII to maintain peace?", options:["The League of Nations","The United Nations","NATO","The European Union"], answer:1},
+        {question:"What global conflict followed WWII?", options:["World War I","The Cold War","The Korean War","The Vietnam War"], answer:1},
+        {question:"Approximately how many people died in WWII?", options:["1-2 million","10-15 million","70-85 million","200 million"], answer:2}
+      ],
+      questions: [
+        "Explain why the Treaty of Versailles contributed to the start of World War II.",
+        "Describe the significance of the D-Day landings.",
+        "What role did the Soviet Union play in the outcome of World War II?",
+        "Why is the Holocaust considered a defining event of World War II?"
+      ],
+      canned_grades: [
+        {marks:6, remarks:"You correctly identify the Treaty of Versailles as a contributing factor, but the answer would be stronger with specific detail on reparations or the war guilt clause."},
+        {marks:7, remarks:"Good general understanding of D-Day as a turning point, though the answer could mention the specific location (Normandy) and date for full marks."},
+        {marks:5, remarks:"The answer touches on Soviet involvement but lacks detail on the Eastern Front or the scale of Soviet casualties, which were central to the war's outcome."},
+        {marks:8, remarks:"Strong answer showing understanding of the Holocaust's significance. Consider also noting its role in the postwar establishment of human rights frameworks for full marks."}
+      ]
+    },
+
+    newton: {
+      title: "Newton's Laws of Motion",
+      study_guide:
+        "## 1. Introduction\n" +
+        "Newton's Laws of Motion are three physical laws that describe the relationship between an object and the forces acting on it. They were first stated by Isaac Newton in 1687. Understanding these laws is fundamental to classical mechanics. This guide covers each law, along with examples and applications.\n\n" +
+        "## 2. Detailed Study Guide\n" +
+        "### Newton's First Law\n" +
+        "- Also called the law of inertia.\n" +
+        "- An object at rest stays at rest, and an object in motion stays in motion, unless acted on by an external force.\n" +
+        "- Example: a ball on a table stays still until you push it.\n\n" +
+        "### Newton's Second Law\n" +
+        "- Force equals mass times acceleration, written as F = ma.\n" +
+        "- The more force applied to an object, the more it accelerates.\n" +
+        "- Example: pushing a shopping cart harder makes it speed up faster.\n\n" +
+        "### Newton's Third Law\n" +
+        "- For every action, there is an equal and opposite reaction.\n" +
+        "- Example: when you jump, you push down on the ground and the ground pushes back up on you.\n\n" +
+        "### Applications\n" +
+        "- Used in engineering, sports, and space travel.\n" +
+        "- Helps explain how rockets launch and how cars accelerate.\n\n" +
+        "## 3. Summary\n" +
+        "Newton's three laws explain motion. The first law says objects resist changes in motion (inertia). The second law relates force, mass, and acceleration (F = ma). The third law states that forces come in equal and opposite pairs. Together, they form the basis of classical mechanics.\n\n" +
+        "## 4. Cheat Sheet\n" +
+        "- 1st Law: Inertia — objects resist changes in motion.\n" +
+        "- 2nd Law: F = ma\n" +
+        "- 3rd Law: every action has an equal and opposite reaction.\n" +
+        "- Published by Isaac Newton in 1687, in Principia Mathematica.\n" +
+        "- Applies to everyday motion — not extreme speeds (see relativity) or very small scales (see quantum mechanics).",
+      flash_cards: [
+        {front:"What is Newton's First Law also known as?", back:"The law of inertia."},
+        {front:"What does Newton's First Law state?", back:"An object at rest stays at rest, and an object in motion stays in motion, unless acted on by an external force."},
+        {front:"What is the formula for Newton's Second Law?", back:"F = ma (Force = mass × acceleration)."},
+        {front:"What does Newton's Third Law state?", back:"For every action, there is an equal and opposite reaction."},
+        {front:"Who formulated the three laws of motion?", back:"Isaac Newton."},
+        {front:"In what year were the laws of motion published?", back:"1687."},
+        {front:"What book did Newton publish his laws in?", back:"Principia Mathematica."},
+        {front:"Give an example of Newton's Third Law.", back:"When you jump, you push down on the ground and the ground pushes back up on you."},
+        {front:"What field of physics do Newton's Laws form the basis of?", back:"Classical mechanics."},
+        {front:"Does more force on an object cause more or less acceleration?", back:"More force causes more acceleration."}
+      ],
+      mcqs: [
+        {question:"What is Newton's First Law also called?", options:["The law of gravity","The law of inertia","The law of energy","The law of motion"], answer:1},
+        {question:"What is the formula for Newton's Second Law?", options:["F = ma","E = mc²","F = mv","P = mv"], answer:0},
+        {question:"What does Newton's Third Law state?", options:["Objects fall at the same rate","Energy cannot be created or destroyed","For every action there is an equal and opposite reaction","Force equals mass times acceleration"], answer:2},
+        {question:"Who formulated the laws of motion?", options:["Albert Einstein","Isaac Newton","Galileo Galilei","Johannes Kepler"], answer:1},
+        {question:"In what year were Newton's Laws published?", options:["1687","1543","1905","1750"], answer:0},
+        {question:"What book contains Newton's Laws of Motion?", options:["On the Origin of Species","Principia Mathematica","Relativity: The Special and General Theory","Dialogue Concerning the Two Chief World Systems"], answer:1},
+        {question:"According to the First Law, what happens to an object at rest with no forces acting on it?", options:["It accelerates","It stays at rest","It moves in a circle","It gains mass"], answer:1},
+        {question:"If you push a shopping cart harder, what happens according to the Second Law?", options:["It slows down","It stays the same speed","It accelerates more","It stops immediately"], answer:2},
+        {question:"What is an everyday example of Newton's Third Law?", options:["A ball rolling to a stop","Jumping and the ground pushing back","A car braking","A book sitting on a table"], answer:1},
+        {question:"What branch of physics is based on Newton's Laws?", options:["Quantum mechanics","Classical mechanics","Thermodynamics","Relativity"], answer:1},
+        {question:"Which quantity is NOT part of the formula F = ma?", options:["Force","Mass","Acceleration","Velocity"], answer:3},
+        {question:"What is the other name for Newton's First Law?", options:["Law of momentum","Law of inertia","Law of gravity","Law of reaction"], answer:1},
+        {question:"Do Newton's Laws apply well at very high speeds close to the speed of light?", options:["Yes, always","No, relativity is needed","Only for large objects","Only in space"], answer:1},
+        {question:"What happens to acceleration if mass increases but force stays the same?", options:["Acceleration increases","Acceleration decreases","Acceleration stays the same","Acceleration becomes zero"], answer:1},
+        {question:"Which of these is an application of Newton's Laws?", options:["Rocket launches","Photosynthesis","DNA replication","Plate tectonics"], answer:0}
+      ],
+      questions: [
+        "Explain Newton's First Law in your own words.",
+        "How does Newton's Second Law relate force, mass, and acceleration?",
+        "Give a real-world example of Newton's Third Law.",
+        "Why don't Newton's Laws work well at speeds close to the speed of light?"
+      ],
+      canned_grades: [
+        {marks:7, remarks:"Good explanation of inertia. To improve, include a specific example of an object remaining at rest or in motion."},
+        {marks:8, remarks:"Clear understanding of F = ma. Well explained, though noting the units (Newtons) would add precision."},
+        {marks:6, remarks:"The example given is reasonable, but the explanation of the 'equal and opposite' forces could be more precise."},
+        {marks:5, remarks:"This is a more advanced question. The answer identifies that Newton's Laws have limits but doesn't reference relativity, which is the key concept here."}
+      ]
+    },
+
+    impressionism: {
+      title: "Impressionism",
+      study_guide:
+        "## 1. Introduction\n" +
+        "Impressionism was an art movement that began in France in the 1860s and 1870s. It is known for capturing light, color, and everyday scenes rather than precise detail. The movement changed how artists approached painting and influenced many later art styles. This guide covers its origins, characteristics, key artists, and legacy.\n\n" +
+        "## 2. Detailed Study Guide\n" +
+        "### Origins\n" +
+        "- Started in France, mainly Paris, in the 1860s.\n" +
+        "- Artists rejected the strict rules of academic painting.\n" +
+        "- The name came from Claude Monet's painting Impression, Sunrise.\n\n" +
+        "### Key Characteristics\n" +
+        "- Visible brushstrokes.\n" +
+        "- Emphasis on light and its changing qualities.\n" +
+        "- Everyday subjects, like landscapes and city life.\n" +
+        "- Often painted outdoors (en plein air) rather than in a studio.\n\n" +
+        "### Major Artists\n" +
+        "- Claude Monet\n" +
+        "- Pierre-Auguste Renoir\n" +
+        "- Edgar Degas\n" +
+        "- Camille Pissarro\n\n" +
+        "### Legacy\n" +
+        "- Influenced later movements, including Post-Impressionism and Modern Art.\n" +
+        "- Changed how the public and critics viewed what counted as a finished painting.\n\n" +
+        "## 3. Summary\n" +
+        "Impressionism began in France in the 1860s as a reaction against academic painting. It focused on light, color, and everyday scenes, often painted outdoors with visible brushstrokes. Key artists include Monet, Renoir, Degas, and Pissarro. The movement influenced later art styles and changed ideas about what a finished painting should look like.\n\n" +
+        "## 4. Cheat Sheet\n" +
+        "- Origin: France, 1860s–1870s\n" +
+        "- Named after: Monet's Impression, Sunrise\n" +
+        "- Style: visible brushstrokes, focus on light\n" +
+        "- Technique: painted outdoors (en plein air)\n" +
+        "- Key artists: Monet, Renoir, Degas, Pissarro\n" +
+        "- Influence: led to Post-Impressionism and Modern Art",
+      flash_cards: [
+        {front:"Where did Impressionism begin?", back:"France, mainly Paris, in the 1860s."},
+        {front:"What painting gave Impressionism its name?", back:"Claude Monet's Impression, Sunrise."},
+        {front:"What technique did Impressionist painters often use?", back:"Painting outdoors, known as en plein air."},
+        {front:"Name one major Impressionist artist.", back:"Claude Monet (also Renoir, Degas, or Pissarro)."},
+        {front:"What did Impressionist paintings emphasize?", back:"Light and its changing qualities."},
+        {front:"What is a visual feature common in Impressionist paintings?", back:"Visible brushstrokes."},
+        {front:"What movement did Impressionism influence?", back:"Post-Impressionism and Modern Art."},
+        {front:"What kind of subjects did Impressionists often paint?", back:"Everyday scenes, like landscapes and city life."},
+        {front:"What did Impressionist artists reject?", back:"The strict rules of academic painting."},
+        {front:"Who painted Impression, Sunrise?", back:"Claude Monet."}
+      ],
+      mcqs: [
+        {question:"Where did Impressionism originate?", options:["Italy","France","Spain","England"], answer:1},
+        {question:"Which painting gave the Impressionist movement its name?", options:["The Starry Night","Impression, Sunrise","The Mona Lisa","Guernica"], answer:1},
+        {question:"Who painted Impression, Sunrise?", options:["Pierre-Auguste Renoir","Edgar Degas","Claude Monet","Camille Pissarro"], answer:2},
+        {question:"What technique means 'painting outdoors'?", options:["En plein air","Chiaroscuro","Fresco","Trompe-l'oeil"], answer:0},
+        {question:"What did Impressionist paintings emphasize?", options:["Religious themes","Light and color","Precise detail","Mythological figures"], answer:1},
+        {question:"What is a common visual feature of Impressionist paintings?", options:["Smooth, blended brushstrokes","Visible, loose brushstrokes","Black and white tones only","Geometric shapes"], answer:1},
+        {question:"In what decade did Impressionism begin?", options:["1760s","1860s","1960s","1560s"], answer:1},
+        {question:"Which of these is NOT typically associated with Impressionism?", options:["Claude Monet","Edgar Degas","Leonardo da Vinci","Pierre-Auguste Renoir"], answer:2},
+        {question:"What kind of subjects did Impressionists commonly paint?", options:["Historical battles","Everyday scenes and landscapes","Religious icons","Abstract shapes"], answer:1},
+        {question:"What movement did Impressionism help lead to?", options:["The Renaissance","Post-Impressionism","Gothic art","Baroque art"], answer:1},
+        {question:"What did Impressionist artists reject?", options:["The use of color","Academic painting rules","Painting outdoors","The use of light"], answer:1},
+        {question:"Which artist is known for Impressionist ballet dancer paintings?", options:["Claude Monet","Edgar Degas","Pierre-Auguste Renoir","Camille Pissarro"], answer:1},
+        {question:"What city is most associated with the birth of Impressionism?", options:["London","Paris","Rome","Vienna"], answer:1},
+        {question:"Impressionist painters were most interested in capturing what?", options:["Perfect symmetry","Changing light and atmosphere","Religious stories","Royal portraits"], answer:1},
+        {question:"Which of these artists is considered a founder of Impressionism?", options:["Pablo Picasso","Claude Monet","Salvador Dali","Vincent van Gogh"], answer:1}
+      ],
+      questions: [
+        "What does 'en plein air' mean, and why was it important to Impressionist painters?",
+        "How did Impressionism differ from academic painting styles that came before it?",
+        "Name two major Impressionist artists and one thing each was known for.",
+        "Why is 'Impression, Sunrise' significant to the movement?"
+      ],
+      canned_grades: [
+        {marks:7, remarks:"Correct definition of en plein air. The answer would benefit from explaining why painting outdoors helped capture changing light."},
+        {marks:6, remarks:"You identify a general difference, but the answer could be stronger with a specific contrast, such as brushstroke style or subject matter."},
+        {marks:8, remarks:"Good recall of key artists. Adding a specific painting title for each would make this a complete answer."},
+        {marks:5, remarks:"The answer mentions the painting but doesn't fully explain how it led critics to coin the term 'Impressionism.'"}
+      ]
+    }
+  };
+
+  var TOPIC_ORDER = ["wwii", "newton", "impressionism"];
+  var TOPIC_SUBTITLES = { wwii: "History", newton: "Science", impressionism: "Arts" };
+
+  var State = {
+    activeTopic: "wwii",
+    activeTab: "notes",
+    mcqDone: {},
+    qsDone: {}
+  };
+
+  var els = {
+    topicsList: document.getElementById("topicsList"),
+    topicTitle: document.getElementById("topicTitle"),
+    notesBody: document.getElementById("notesBody"),
+    flashcardsBody: document.getElementById("flashcardsBody"),
+    mcqsBody: document.getElementById("mcqsBody"),
+    questionsBody: document.getElementById("questionsBody"),
+    tabs: document.querySelectorAll(".tab"),
+    panels: document.querySelectorAll(".panel")
+  };
+
+  function escapeHtml(s){
+    return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  }
+  function loadingLine(text){
+    return '<div class="loading-line"><span class="spinner"></span>' + escapeHtml(text) + '</div>';
+  }
+  function fakeDelay(ms){
+    return new Promise(function(resolve){ setTimeout(resolve, ms); });
+  }
+
+  // minimal markdown renderer, same rules as the real app
+  function renderMarkdown(md){
+    var lines = md.replace(/\r\n/g,"\n").split("\n");
+    var html = []; var inList = null;
+    function closeList(){ if (inList) { html.push("</"+inList+">"); inList = null; } }
+    function inline(t){
+      t = t.replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+      t = t.replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>");
+      t = t.replace(/\*(.+?)\*/g, "<em>$1</em>");
+      return t;
+    }
+    lines.forEach(function(line){
+      var h = line.match(/^(#{1,3})\s+(.*)$/);
+      if (h) { closeList(); html.push("<h"+h[1].length+">"+inline(h[2])+"</h"+h[1].length+">"); return; }
+      var ul = line.match(/^\s*[-*]\s+(.*)$/);
+      if (ul) { if (inList!=="ul"){closeList();html.push("<ul>");inList="ul";} html.push("<li>"+inline(ul[1])+"</li>"); return; }
+      closeList();
+      if (line.trim()==="") return;
+      html.push("<p>"+inline(line.trim())+"</p>");
+    });
+    closeList();
+    return html.join("\n");
+  }
+
+  // ---------- sidebar ----------
+
+  function renderTopics(){
+    els.topicsList.innerHTML = TOPIC_ORDER.map(function(key){
+      var t = DEMO_DATA[key];
+      var active = key === State.activeTopic ? " active" : "";
+      return '<div class="topic-card' + active + '" data-key="' + key + '">' +
+        '<span class="topic-name">' + escapeHtml(t.title) + '</span>' +
+        '<span class="topic-sub">' + TOPIC_SUBTITLES[key] + '</span>' +
+      '</div>';
+    }).join("");
+    els.topicsList.querySelectorAll(".topic-card").forEach(function(card){
+      card.addEventListener("click", function(){
+        selectTopic(card.getAttribute("data-key"));
+      });
+    });
+  }
+
+  function selectTopic(key){
+    State.activeTopic = key;
+    els.topicTitle.textContent = DEMO_DATA[key].title;
+    renderTopics();
+    renderNotes();
+    renderFlashcardsPrompt();
+    renderMcqsPrompt();
+    renderQuestionsPrompt();
+    switchTab("notes");
+  }
+
+  // ---------- tabs ----------
+
+  function switchTab(name){
+    State.activeTab = name;
+    els.tabs.forEach(function(t){ t.classList.toggle("active", t.getAttribute("data-tab")===name); });
+    els.panels.forEach(function(p){ p.classList.toggle("active", p.id === "panel-"+name); });
+  }
+  els.tabs.forEach(function(t){
+    t.addEventListener("click", function(){ switchTab(t.getAttribute("data-tab")); });
+  });
+
+  // ---------- notes ----------
+
+  function renderNotes(){
+    var data = DEMO_DATA[State.activeTopic];
+    els.notesBody.innerHTML =
+      '<div class="notes-md">' + renderMarkdown(data.study_guide) + '</div>' +
+      '<div class="chat-panel">' +
+        '<div class="panel-eyebrow">Ask about these notes</div>' +
+        '<p class="chat-disabled-note">Chat requires the full app with a running backend and local LLM — it\'s not available in this static demo.</p>' +
+        '<div class="chat-input-row">' +
+          '<input type="text" placeholder="Not available in the demo" disabled />' +
+          '<button disabled>Send</button>' +
+        '</div>' +
+      '</div>';
+  }
+
+  // ---------- flashcards ----------
+
+  function renderFlashcardsPrompt(){
+    els.flashcardsBody.innerHTML = '<div class="empty-state">' +
+      '<div class="eyebrow">Flashcards</div>' +
+      '<h3>No flashcards yet</h3>' +
+      '<p>Generate a set from this topic\'s notes.</p>' +
+      '<button class="btn-primary" id="genFlashcardsBtn">Generate flashcards</button>' +
+    '</div>';
+    document.getElementById("genFlashcardsBtn").addEventListener("click", generateFlashcards);
+  }
+
+  function generateFlashcards(){
+    els.flashcardsBody.innerHTML = loadingLine("Writing flashcards\u2026");
+    fakeDelay(500).then(function(){ renderFlashcards(); });
+  }
+
+  function renderFlashcards(){
+    var cards = DEMO_DATA[State.activeTopic].flash_cards;
+    var html = '<div class="panel-header"><span class="hint">' + cards.length + ' cards &middot; click to flip</span>' +
+      '<button class="btn-secondary" id="regenFlashcardsBtn">Regenerate</button></div><div class="cards-grid">';
+    cards.forEach(function(c){
+      html += '<div class="flip-card"><div class="flip-inner">' +
+        '<div class="flip-face flip-front"><span class="front-label">Front</span>' + escapeHtml(c.front) + '</div>' +
+        '<div class="flip-face flip-back"><span class="front-label">Back</span>' + escapeHtml(c.back) + '</div>' +
+      '</div></div>';
+    });
+    html += '</div>';
+    els.flashcardsBody.innerHTML = html;
+    document.getElementById("regenFlashcardsBtn").addEventListener("click", generateFlashcards);
+    els.flashcardsBody.querySelectorAll(".flip-card").forEach(function(card){
+      card.addEventListener("click", function(){ card.classList.toggle("flipped"); });
+    });
+  }
+
+  // ---------- mcqs ----------
+
+  function renderMcqsPrompt(){
+    els.mcqsBody.innerHTML = '<div class="empty-state">' +
+      '<div class="eyebrow">Multiple choice</div>' +
+      '<h3>No MCQs yet</h3>' +
+      '<p>Generate a practice quiz from this topic\'s notes.</p>' +
+      '<button class="btn-primary" id="genMcqsBtn">Generate MCQs</button>' +
+    '</div>';
+    document.getElementById("genMcqsBtn").addEventListener("click", generateMcqs);
+  }
+
+  function generateMcqs(){
+    els.mcqsBody.innerHTML = loadingLine("Writing multiple-choice questions\u2026");
+    fakeDelay(500).then(function(){ renderMcqs(); });
+  }
+
+  function renderMcqs(){
+    var items = DEMO_DATA[State.activeTopic].mcqs;
+    var html = '<div class="panel-header"><span class="hint">' + items.length + ' questions</span>' +
+      '<button class="btn-secondary" id="regenMcqsBtn">Regenerate</button></div><div class="mcq-list">';
+    items.forEach(function(q, qi){
+      html += '<div class="mcq-item" data-qi="' + qi + '"><p class="mcq-q">' + (qi+1) + '. ' + escapeHtml(q.question) + '</p><div class="mcq-options">';
+      q.options.forEach(function(opt, oi){
+        html += '<label class="mcq-option" data-qi="' + qi + '" data-oi="' + oi + '">' +
+          '<input type="radio" name="mcq-' + qi + '" value="' + oi + '" />' + escapeHtml(opt) + '</label>';
+      });
+      html += '</div></div>';
+    });
+    html += '</div><div style="margin-top:8px;"><button class="btn-primary" id="checkMcqsBtn">Check answers</button></div><div id="mcqScoreArea"></div>';
+    els.mcqsBody.innerHTML = html;
+    document.getElementById("regenMcqsBtn").addEventListener("click", generateMcqs);
+    document.getElementById("checkMcqsBtn").addEventListener("click", checkMcqAnswers);
+  }
+
+  function checkMcqAnswers(){
+    var items = DEMO_DATA[State.activeTopic].mcqs;
+    var score = 0;
+    items.forEach(function(q, qi){
+      var selected = els.mcqsBody.querySelector('input[name="mcq-' + qi + '"]:checked');
+      var selectedIdx = selected ? parseInt(selected.value, 10) : null;
+      if (selectedIdx === q.answer) score++;
+      els.mcqsBody.querySelectorAll('.mcq-option[data-qi="' + qi + '"]').forEach(function(optEl){
+        var oi = parseInt(optEl.getAttribute("data-oi"), 10);
+        optEl.classList.remove("correct","incorrect");
+        if (oi === q.answer) optEl.classList.add("correct");
+        else if (oi === selectedIdx) optEl.classList.add("incorrect");
+      });
+    });
+    var area = document.getElementById("mcqScoreArea");
+    area.innerHTML = '<div class="score-banner"><span class="big">' + score + ' / ' + items.length + '</span><span>correct</span></div>';
+    area.scrollIntoView({behavior:"smooth", block:"nearest"});
+  }
+
+  // ---------- short questions ----------
+
+  function renderQuestionsPrompt(){
+    els.questionsBody.innerHTML = '<div class="empty-state">' +
+      '<div class="eyebrow">Short answer</div>' +
+      '<h3>No practice questions yet</h3>' +
+      '<p>Generate short-answer questions from this topic\'s notes.</p>' +
+      '<button class="btn-primary" id="genQuestionsBtn">Generate questions</button>' +
+    '</div>';
+    document.getElementById("genQuestionsBtn").addEventListener("click", generateQuestions);
+  }
+
+  function generateQuestions(){
+    els.questionsBody.innerHTML = loadingLine("Writing practice questions\u2026");
+    fakeDelay(500).then(function(){ renderQuestions(); });
+  }
+
+  function renderQuestions(){
+    var items = DEMO_DATA[State.activeTopic].questions;
+    var html = '<div class="panel-header"><span class="hint">' + items.length + ' questions</span>' +
+      '<button class="btn-secondary" id="regenQuestionsBtn">Regenerate</button></div>' +
+      '<div class="disclaimer"><span class="mark">&#9888;</span><span>' +
+      '<strong>Demo mode.</strong> Grading below uses pre-written example results — it does not evaluate what you actually type. ' +
+      'In the real app, your answer is sent to a local LLM and graded for real.</span></div>' +
+      '<div class="qs-list">';
+    items.forEach(function(q, qi){
+      html += '<div class="qs-item" data-qi="' + qi + '">' +
+        '<p class="qs-q">' + (qi+1) + '. ' + escapeHtml(q) + '</p>' +
+        '<textarea placeholder="Type your answer\u2026 (won\'t affect the demo result)" data-qi="' + qi + '"></textarea>' +
+        '<div class="qs-grade" data-qi="' + qi + '" style="display:none;"></div>' +
+      '</div>';
+    });
+    html += '</div><div style="margin-top:16px;"><button class="btn-primary" id="submitQuestionsBtn">Submit for grading</button></div>';
+    els.questionsBody.innerHTML = html;
+    document.getElementById("regenQuestionsBtn").addEventListener("click", generateQuestions);
+    document.getElementById("submitQuestionsBtn").addEventListener("click", submitQuestionsForGrading);
+  }
+
+  function submitQuestionsForGrading(){
+    var grades = DEMO_DATA[State.activeTopic].canned_grades;
+    var btn = document.getElementById("submitQuestionsBtn");
+    btn.disabled = true;
+    btn.textContent = "Grading\u2026";
+    fakeDelay(700).then(function(){
+      grades.forEach(function(g, gi){
+        var box = els.questionsBody.querySelector('.qs-grade[data-qi="' + gi + '"]');
+        if (!box) return;
+        box.style.display = "block";
+        box.innerHTML = '<span class="marks">' + g.marks + ' / 10</span>' +
+          '<span class="fake-tag">Pre-written example</span>' +
+          '<p class="remarks">' + escapeHtml(g.remarks) + '</p>';
+      });
+      btn.disabled = false;
+      btn.textContent = "Submit for grading";
+    });
+  }
+
+  // ---------- init ----------
+
+  document.getElementById("bannerInfoLink").addEventListener("click", function(e){
+    e.preventDefault();
+    alert("See the project README for setup instructions to run the full app locally with your own LLM.");
+  });
+
+  renderTopics();
+  selectTopic("wwii");
+
+})();
+</script>
+</body>
+</html>
