@@ -1,6 +1,0 @@
-wikipedia-api
-fastapi
-uvicorn
-pydantic
-requests
-
