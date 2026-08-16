@@ -20,7 +20,7 @@ Turn any topic into a study kit. Type in a topic, and get back structured notes,
 
 Since the LLM runs entirely on your own machine, there are no API costs, ever — as long as your hardware can run the model.
 
-**[Try the static demo](#demo)** if you want to see the interface without installing anything.
+**[Try the static demo](https://shaheer-frostbyte.github.io/Recall/)** if you want to see the interface without installing anything.
 
 ---
 
@@ -30,7 +30,7 @@ There's a static, no-install demo (`demo.html`) with three topics pre-loaded (Wo
 
 The short-answer grading in the demo is **pre-written**, not a real evaluation of what you type — the demo says so clearly wherever grading happens. It exists purely to show what the interaction looks like.
 
-Just open `demo.html` in any browser. Nothing to install.
+Just open [`demo.html`](https://shaheer-frostbyte.github.io/Recall/) in any browser. Nothing to install.
 
 ---
 
@@ -47,7 +47,7 @@ Just open `demo.html` in any browser. Nothing to install.
 
 ```
 recall/
-├── backend/
+├── server/
 │   ├── main.py         # FastAPI app and all endpoints
 │   ├── db.py            # SQLite persistence
 │   ├── services.py      # Calls out to Ollama
@@ -55,16 +55,10 @@ recall/
 │   ├── schema.py        # Pydantic models / structured output schemas
 │   ├── routes.py        # URL path constants
 │   ├── wiki.py           # Wikipedia fetching
-│   └── requirements.txt
 ├── index.html            # The actual app (frontend)
-├── demo.html              # Static, no-backend demo with 3 sample topics
+├── requirements.txt
 └── README.md
 ```
-
-*(Adjust the paths above if your local folder layout differs — the important part is that `index.html`/`demo.html` don't need to live inside `backend/`.)*
-
----
-
 ## Getting started
 
 ### Prerequisites
@@ -81,13 +75,12 @@ recall/
 
 1. **Clone the repo**
    ```bash
-   git clone https://github.com/yourusername/recall.git
+   git clone https://github.com/shaheer-frostbyte/recall.git
    cd recall
    ```
 
 2. **Install Python dependencies**
    ```bash
-   cd backend
    pip install -r requirements.txt
    ```
 
@@ -96,13 +89,13 @@ recall/
    ollama serve
    ```
 
-4. **Start the backend.** From inside the `backend/` folder:
+4. **Start the backend.** From inside the `server/` folder:
    ```bash
    uvicorn main:app --reload
    ```
    By default this runs on `http://127.0.0.1:8000`.
 
-   > **Note:** the SQLite database file is created one directory *above* wherever you run this command from (it's hardcoded as `../notes.db` relative to `backend/`). Run the command from inside `backend/` as shown above, and the `notes.db` file will land in the project root.
+   > **Note:** the SQLite database file is created one directory *above* wherever you run this command from (it's hardcoded as `../notes.db` relative to `server/`). Run the command from inside `server/` as shown above, and the `notes.db` file will land in the project root.
 
 5. **Open the frontend.** Just open `index.html` directly in a browser (double-click it, or drag it into a browser window). It's a single static file — no server needed for the frontend itself.
 
